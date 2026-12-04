@@ -1,0 +1,8 @@
+# Datos de clientes: solo en local, nunca en el repo publico
+Documentos/*.xls
+Documentos/*.xlsx
+!Documentos/Marcas_Familias_Puntos_UNIFICADO.xlsx
+Documentos/Comparativas desarrollo/
+Documentos/Puntos Ruedas Nuria/
+Documentos/Rapels Muestra/
+Documentos/informe_final_*.pdf
