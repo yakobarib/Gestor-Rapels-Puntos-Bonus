@@ -199,11 +199,12 @@
   .pc-clients{overflow:hidden;transition:opacity .2s}
   .pc-clients.off{opacity:.35;pointer-events:none}
   .pc-clients .search-input{flex:none;width:100%;min-width:0}
-  .pc-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .pc-chips{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pc-chips-row{display:flex;justify-content:center;gap:6px}
   .pc-chip{padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-family:var(--font-ui);font-size:11px;font-weight:600;cursor:pointer;color:var(--text-dim);transition:all .15s}
   .pc-chip:hover{border-color:var(--text-faint)}
   .pc-chip.on{background:var(--accent-dim);color:var(--accent);border-color:var(--accent)}
-  .pc-bulk{display:flex;gap:14px;font-size:11px}
+  .pc-bulk{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:11px}
   .pc-link{background:none;border:none;color:var(--blue);font-family:var(--font-ui);font-size:11px;font-weight:700;cursor:pointer;padding:0}
   .pc-link:hover{text-decoration:underline}
   .pc-list{flex:1;min-height:80px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
@@ -1048,7 +1049,7 @@
         <ul>
           <li>El botón <strong>Imprimir</strong> de Rapel, Puntos y Bonus abre una ventana grande en 3 pasos: marca los <strong>clientes</strong> (con buscador y filtros), elige <strong>qué quieres sacar</strong> y comprueba la <strong>vista previa real</strong> del documento, con los datos del primer cliente marcado, antes de imprimir.</li>
           <li><strong>Puntos</strong> tiene tres tipos de documento: <em>Extracto por cliente</em>, <em>Cuadro mes a mes</em> y <em>Resumen del mes</em>.</li>
-          <li><strong>Extracto por cliente:</strong> activa o desactiva cada sección — tarjetas de resumen, evolución de consumo, <em>entradas mensuales</em> (lo ganado cada mes por categoría), <em>salidas mensuales</em> (los canjes de cada mes, con el detalle de cada uno), <em>movimientos de entrada</em> y <em>movimientos de salida</em> (el listado detallado; con las dos activadas salen todos) y firmas.</li>
+          <li><strong>Extracto por cliente:</strong> activa o desactiva cada sección — tarjetas de resumen, evolución de consumo, <em>entradas mensuales</em> (lo ganado cada mes por categoría), <em>salidas mensuales</em> (los puntos canjeados cada mes), <em>movimientos de entrada</em> y <em>movimientos de salida</em> (el listado detallado; con las dos activadas salen todos) y firmas.</li>
           <li><strong>Cuadro mes a mes:</strong> un único documento apaisado con todos los clientes marcados, una fila por cliente y una columna por mes. Puedes ver entradas, salidas o ambas, añadir el saldo actual y ocultar a los clientes sin movimientos.</li>
           <li><strong>Resumen del mes:</strong> una página con los totales de todos los clientes (el mes elegido y el acumulado del año).</li>
           <li>El botón <strong>Excel</strong> (solo en Puntos) exporta los mismos clientes y opciones: hoja de resumen, movimientos y, si has activado entradas o salidas, una hoja mensual.</li>
@@ -1085,6 +1086,18 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.41</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Centro de impresión: filtros más claros en dos filas centradas (<strong>Todos · Ninguno</strong> y <strong>Saldo + · Saldo − · Saldo 0</strong>). Los botones de marcar y desmarcar cambian de nombre según el filtro elegido "Ninguno" vacía la selección</li>
+            <li>Extracto de Puntos: "Salidas mensuales" ahora es solo el cuadro mes a mes (el detalle de cada canje ya sale en "Movimientos · solo salidas")</li>
+            <li>Listado de movimientos de Puntos: nueva columna <strong>Gestiona</strong> (quién hizo el movimiento), la descripción muestra solo el concepto ("Concepto desconocido" si no hay) y la referencia vacía de un canje sale como "Referencia desconocida". Se quita la línea "Saldo actual" (el saldo ya está en las tarjetas)</li>
+            <li>Las líneas de firma salen siempre al final de la página, con espacio para firmar, en los extractos de Rapel, Puntos y Bonus</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.40</span>
@@ -1774,7 +1787,7 @@
         <div class="pc-sec-t">1 · Clientes</div>
         <input class="search-input" id="pcSearch" placeholder="Buscar cliente..." oninput="pcRenderClients()" autocomplete="off">
         <div class="pc-chips" id="pcChips"></div>
-        <div class="pc-bulk"><button class="pc-link" type="button" onclick="pcSelectVisible(true)">Marcar los visibles</button><button class="pc-link" type="button" onclick="pcSelectVisible(false)">Quitar los visibles</button></div>
+        <div class="pc-bulk"><button class="pc-link" id="pcMarcar" type="button" onclick="pcSelectVisible(true)">Marcar todos</button><button class="pc-link" id="pcDesmarcar" type="button" onclick="pcSelectVisible(false)">Desmarcar todos</button></div>
         <div class="pc-list" id="pcList"></div>
         <div class="pc-count" id="pcCount"></div>
       </section>
@@ -2386,7 +2399,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.40';
+const APP_VERSION = 'v4.41';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3534,7 +3547,7 @@ async function saveEditMov() {
 
 // ══ PRINT ══ Centro de impresión: modal grande con clientes + opciones por tipo de documento + vista previa en vivo.
 // Un solo motor para los 3 paneles: Puntos tiene 3 tipos de documento (extracto / cuadro general / resumen), Rapel y Bonus solo extracto.
-const PRINT_BASE_CSS = `body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613}.logo p{font-size:10px;color:#777;margin:3px 0 0}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A,#004080);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cli-nombre{font-size:18px;font-weight:900}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase}td{padding:7px 10px;border-bottom:1px solid #eee}.total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;
+const PRINT_BASE_CSS = `body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613}.logo p{font-size:10px;color:#777;margin:3px 0 0}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A,#004080);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cli-nombre{font-size:18px;font-weight:900}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase}td{padding:7px 10px;border-bottom:1px solid #eee}.total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}.ficha{display:flex;flex-direction:column;min-height:250mm}.ficha>.footer{margin-top:auto;padding-top:56px}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;
 const PC_DEF = {tarjetas:true, consumo:true, entradas:true, salidas:true, movEnt:true, movSal:true, firmas:true};
 // Las dos tarjetas de movimientos (entrada / salida) se traducen al filtro del listado: ambas = todos, ninguna = no se incluye
 const movsModo = o => o.movEnt && o.movSal ? 'todos' : o.movEnt ? 'ganados' : o.movSal ? 'canjeados' : 'ninguno';
@@ -3546,11 +3559,10 @@ const PC_MODES = {
   cuadro:{ico:'📊', t:'Cuadro mes a mes', s:'Todos los clientes en una tabla: entradas y salidas de cada mes'},
   resumen:{ico:'📋', t:'Resumen del mes', s:'1 página con los totales del mes y del año'}
 };
-const PC_CHIPS = {
-  puntos:[['all','Todos'],['saldo','Con saldo'],['neg','Saldo negativo'],['canjes','Canjearon este año']],
-  rapel:[['all','Todos'],['saldo','Con saldo'],['neg','Saldo negativo']],
-  bonus:[['all','Todos'],['saldo','Con saldo']]
-};
+// Filtros en dos filas: [Todos · Ninguno] y [Saldo + · Saldo − · Saldo 0]. 'none' no es un filtro: vacía la selección.
+// PC_BULK: cómo se llama cada filtro dentro de los botones "Marcar …" / "Desmarcar …".
+const PC_CHIPS = [[['all','Todos'],['none','Ninguno']], [['saldo','Saldo +'],['neg','Saldo −'],['cero','Saldo 0']]];
+const PC_BULK = {all:'todos', saldo:'con saldo', neg:'saldo −', cero:'saldo 0'};
 let pc = null; // estado del Centro de impresión abierto
 
 const pcEsc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3558,10 +3570,10 @@ const pcNorm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUppe
 const pcFecha = () => new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
 const pcLista = tipo => tipo==='rapel'?db.rapels:tipo==='puntos'?db.puntos:db.bonus;
 function pcMeta(tipo, c) {
-  if (tipo==='rapel') { const s = rStats(c).saldo; return {txt:eur(s), neg:s<0, saldo:s>0, canjes:false}; }
-  if (tipo==='bonus') { const s = bStats(c).saldo; return {txt:pts(s), neg:s<0, saldo:s>0, canjes:false}; }
-  const s = pStats(c).saldo, y = String(new Date().getFullYear());
-  return {txt:pts(s), neg:s<0, saldo:s>0, canjes:(c.movimientos||[]).some(m=>m.tipo==='CANJEADO'&&(m.fecha||'').startsWith(y))};
+  if (tipo==='rapel') { const s = rStats(c).saldo; return {txt:eur(s), neg:s<0, saldo:s>0, cero:s===0}; }
+  if (tipo==='bonus') { const s = bStats(c).saldo; return {txt:pts(s), neg:s<0, saldo:s>0, cero:s===0}; }
+  const s = pStats(c).saldo;
+  return {txt:pts(s), neg:s<0, saldo:s>0, cero:s===0};
 }
 // Los documentos se abren en una ventana aparte, que no hereda las fuentes de la app: se les inyecta Inter y se espera a que cargue
 // antes de lanzar la impresión (si no hay red, a los 3 s imprime con la fuente de reserva).
@@ -3605,8 +3617,8 @@ function pcVisible() {
   }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
 }
 function pcRenderChips() {
-  document.getElementById('pcChips').innerHTML = PC_CHIPS[pc.tipo].map(([k,l]) =>
-    `<button type="button" class="pc-chip${pc.filtro===k?' on':''}" data-chip="${k}">${l}</button>`).join('');
+  document.getElementById('pcChips').innerHTML = PC_CHIPS.map(fila => `<div class="pc-chips-row">${fila.map(([k,l]) =>
+    `<button type="button" class="pc-chip${pc.filtro===k?' on':''}" data-chip="${k}">${l}</button>`).join('')}</div>`).join('');
 }
 function pcRenderClients() {
   if (!pc) return;
@@ -3617,6 +3629,14 @@ function pcRenderClients() {
     return `<label class="pc-row"><input type="checkbox" data-id="${c.id}"${pc.sel.has(c.id)?' checked':''}><span class="pc-nm">${pcEsc(c.nombre)}</span><span class="pc-sd${m.neg?' neg':''}">${m.txt}</span></label>`;
   }).join('') : '<div class="pc-empty">Ningún cliente coincide</div>';
   pcUpdateCount();
+  const f = PC_BULK[pc.filtro] || PC_BULK.all;
+  document.getElementById('pcMarcar').textContent = `Marcar ${f}`;
+  document.getElementById('pcDesmarcar').textContent = `Desmarcar ${f}`;
+}
+// "Ninguno": deja la selección vacía (sea cual sea el filtro) y vuelve a mostrar todos los clientes
+function pcSelectNone() {
+  pc.sel.clear(); pc.filtro = 'all';
+  pcRenderChips(); pcRenderClients(); pcRenderSummary(); pcPreviewSoon();
 }
 function pcSelectVisible(on) {
   pcVisible().forEach(c => on ? pc.sel.add(c.id) : pc.sel.delete(c.id));
@@ -3652,7 +3672,7 @@ function pcRenderOpts() {
       ${pcTg('o','tarjetas','★','Tarjetas de resumen','Puntos ganados, canjeados y saldo actual',o.tarjetas)}
       ${pcTg('o','consumo','📈','Evolución de consumo','Año anterior frente al actual, por categoría',o.consumo)}
       ${pcTg('o','entradas','⬆','Entradas mensuales','Lo que ha ganado cada mes, sumado por categoría (desglose mensual)',o.entradas)}
-      ${pcTg('o','salidas','⬇','Salidas mensuales (canjes)','Lo que ha canjeado cada mes, con el detalle de cada canje',o.salidas,'NUEVO')}
+      ${pcTg('o','salidas','⬇','Salidas mensuales (canjes)','Los puntos canjeados cada mes, en un cuadro de 12 meses',o.salidas,'NUEVO')}
       ${pcTg('o','movEnt','📥','Movimientos de entrada','Cada entrada de puntos (ganados) con su fecha y descripción',o.movEnt)}
       ${pcTg('o','movSal','📤','Movimientos de salida','Cada canje de puntos con su fecha y descripción',o.movSal)}
       ${pcTg('o','firmas','✍','Firmas','Recuadros de firma del cliente y de Recambios Ibiza',o.firmas)}
@@ -3784,6 +3804,7 @@ function pcInit() {
   });
   document.getElementById('pcChips').addEventListener('click', e => {
     const k = e.target.dataset.chip; if (!pc || !k) return;
+    if (k==='none') { pcSelectNone(); return; }
     pc.filtro = k; pcRenderChips(); pcRenderClients();
   });
   document.getElementById('pcModes').addEventListener('change', e => { if (pc && e.target.name==='pcMode') pcSetMode(e.target.value); });
@@ -3801,12 +3822,12 @@ function pcInit() {
 function buildRapelPrintPage(r, fecha, o) {
   const {saldo} = rStats(r);
   const movs = [...(r.movimientos||[])].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
-  return `<div class="page-header"><div class="logo"><h1>RECAMBIOS IBIZA</h1><p>Extracto de Total Rapel</p></div><div class="doc-meta"><div class="doc-type">Extracto Rapel</div><div class="doc-date">${fecha}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente</div><div class="cli-nombre">${r.nombre}</div></div></div><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Albarán</th><th>Notas</th><th style="text-align:right">Importe</th></tr></thead><tbody>${movs.map(m=>{const neg=movEsNegativo(m);return`<tr><td>${fmtFecha(m.fecha)}</td><td>${movEsAbono(m)?'ABONO':m.tipo}</td><td>${m.albaran||'—'}</td><td>${m.notas||''}</td><td style="text-align:right;font-weight:600;color:${neg?'#E20613':'#2e7d32'}">${neg?'−':'+'} ${eur(Math.abs(m.importe))}</td></tr>`;}).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo<0?'#E20613':'#2e7d32'}">${eur(saldo)}</td></tr></tbody></table>${o.firmas?'<div class="footer"><div class="firma-box">Firma cliente</div><div class="firma-box">Firma Recambios Ibiza</div></div>':''}`;
+  return `<div class="ficha"><div class="page-header"><div class="logo"><h1>RECAMBIOS IBIZA</h1><p>Extracto de Total Rapel</p></div><div class="doc-meta"><div class="doc-type">Extracto Rapel</div><div class="doc-date">${fecha}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente</div><div class="cli-nombre">${r.nombre}</div></div></div><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Albarán</th><th>Notas</th><th style="text-align:right">Importe</th></tr></thead><tbody>${movs.map(m=>{const neg=movEsNegativo(m);return`<tr><td>${fmtFecha(m.fecha)}</td><td>${movEsAbono(m)?'ABONO':m.tipo}</td><td>${m.albaran||'—'}</td><td>${m.notas||''}</td><td style="text-align:right;font-weight:600;color:${neg?'#E20613':'#2e7d32'}">${neg?'−':'+'} ${eur(Math.abs(m.importe))}</td></tr>`;}).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo<0?'#E20613':'#2e7d32'}">${eur(saldo)}</td></tr></tbody></table>${o.firmas?'<div class="footer"><div class="firma-box">Firma cliente</div><div class="firma-box">Firma Recambios Ibiza</div></div>':''}</div>`;
 }
 function buildBonusPrintPage(b, fecha, o) {
   const {saldo} = bStats(b);
   const movs = [...(b.movimientos||[])].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
-  return `<div class="page-header"><div class="logo"><h1>RECAMBIOS IBIZA</h1><p>Extracto de Bonus de Fidelización</p></div><div class="doc-meta"><div class="doc-type">Extracto Bonus</div><div class="doc-date">${fecha}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente</div><div class="cli-nombre">${b.nombre}</div></div></div><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Notas</th><th style="text-align:right">Importe</th></tr></thead><tbody>${movs.map(m=>{const neg=m.tipo==='CANJEADO';return`<tr><td>${fmtFecha(m.fecha)}</td><td>${m.tipo}</td><td>${m.referencia||'—'}</td><td>${m.notas||''}</td><td style="text-align:right;font-weight:600;color:${neg?'#1d4ed8':'#b45309'}">${neg?'−':'+'} ${eur(m.importe)}</td></tr>`;}).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo>=0?'#15803d':'#dc2626'}">${eur(saldo)}</td></tr></tbody></table>${o.firmas?'<div class="footer"><div class="firma-box">Firma cliente</div><div class="firma-box">Firma Recambios Ibiza</div></div>':''}`;
+  return `<div class="ficha"><div class="page-header"><div class="logo"><h1>RECAMBIOS IBIZA</h1><p>Extracto de Bonus de Fidelización</p></div><div class="doc-meta"><div class="doc-type">Extracto Bonus</div><div class="doc-date">${fecha}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente</div><div class="cli-nombre">${b.nombre}</div></div></div><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Notas</th><th style="text-align:right">Importe</th></tr></thead><tbody>${movs.map(m=>{const neg=m.tipo==='CANJEADO';return`<tr><td>${fmtFecha(m.fecha)}</td><td>${m.tipo}</td><td>${m.referencia||'—'}</td><td>${m.notas||''}</td><td style="text-align:right;font-weight:600;color:${neg?'#1d4ed8':'#b45309'}">${neg?'−':'+'} ${eur(m.importe)}</td></tr>`;}).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo>=0?'#15803d':'#dc2626'}">${eur(saldo)}</td></tr></tbody></table>${o.firmas?'<div class="footer"><div class="firma-box">Firma cliente</div><div class="firma-box">Firma Recambios Ibiza</div></div>':''}</div>`;
 }
 function printClients(tipo, lista, o) { pcOpenDoc(buildClientsDocHtml(tipo, lista, o)); }
 function buildClientsDocHtml(tipo, lista, o) {
@@ -4039,7 +4060,7 @@ function buildPuntosPrintPage(p, o) {
   const maxMes = getMaxMes(p.movimientos, year);
   const stats = o.tarjetas ? `<div class="stats-row"><div class="stat-card ganado"><div class="stat-label">★ Puntos Ganados</div><div class="stat-val">${ganado.toLocaleString('es-ES')}</div></div><div class="stat-card canjeado"><div class="stat-label">⇄ Puntos Canjeados</div><div class="stat-val">${canjeado.toLocaleString('es-ES')}</div></div><div class="stat-card saldo"><div class="stat-label">◆ Saldo Actual</div><div class="stat-val">${saldo.toLocaleString('es-ES')}</div></div></div>` : '';
   const firmas = o.firmas ? `<div class="footer"><div class="firma-box">Firma ${p.nombre}</div><div class="firma-box">Firma Recambios Ibiza</div></div>` : '';
-  return `<div class="page-header"><div class="logo"></div><div class="doc-meta"><div class="doc-date">${pcFecha()}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente ${p.codigo_erp?'· '+p.codigo_erp:''}</div><div class="cli-nombre">${p.nombre}</div></div><div style="text-align:right;opacity:.8;font-size:10px">${movs.length} movimiento${movs.length!==1?'s':''}</div></div>${stats}${o.consumo?buildConsumoPtsHtml(p,year,maxMes):''}${o.entradas?buildMonthlyPtsTable(p.movimientos,year,maxMes):''}${o.salidas?buildSalidasPtsTable(p.movimientos,year):''}${movsModo(o)!=='ninguno'?buildMovsPtsTable(movs,saldo,movsModo(o)):''}${firmas}`;
+  return `<div class="ficha"><div class="page-header"><div class="logo"></div><div class="doc-meta"><div class="doc-date">${pcFecha()}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente ${p.codigo_erp?'· '+p.codigo_erp:''}</div><div class="cli-nombre">${p.nombre}</div></div><div style="text-align:right;opacity:.8;font-size:10px">${movs.length} movimiento${movs.length!==1?'s':''}</div></div>${stats}${o.consumo?buildConsumoPtsHtml(p,year,maxMes):''}${o.entradas?buildMonthlyPtsTable(p.movimientos,year,maxMes):''}${o.salidas?buildSalidasPtsTable(p.movimientos,year):''}${movsModo(o)!=='ninguno'?buildMovsPtsTable(movs,movsModo(o)):''}${firmas}</div>`;
 }
 
 // Evolución de consumo (año anterior frente al actual, por categoría)
@@ -4093,23 +4114,29 @@ function buildSalidasPtsTable(movimientos, year) {
     <thead><tr style="background:#1d4ed8;color:#fff"><th style="padding:5px 6px;text-align:left;font-size:9px;text-transform:uppercase">Concepto</th>${meses.map(m=>`<th style="padding:5px 3px;text-align:center;font-size:9px">${PC_MES_C[m]}</th>`).join('')}<th style="padding:5px 6px;text-align:right;font-size:9px;border-left:1px solid rgba(255,255,255,.3)">Total</th></tr></thead>
     <tbody><tr style="border-bottom:1px solid #eee"><td style="padding:5px 6px;font-weight:600;font-size:9px">Puntos canjeados</td>${meses.map(m=>`<td style="padding:5px 3px;text-align:center;font-size:9px;${mes[m]?'font-weight:700;color:#1d4ed8':'color:#ddd'}">${mes[m]?n(mes[m]):'·'}</td>`).join('')}<td style="padding:5px 6px;text-align:right;font-weight:900;font-size:12px;color:#1d4ed8;border-left:1px solid #dde">${n(total)}</td></tr>
     <tr style="background:#f7f9fc"><td style="padding:4px 6px;font-size:9px;color:#667">Nº de canjes</td>${meses.map(m=>`<td style="padding:4px 3px;text-align:center;font-size:9px;color:${cnt[m]?'#445':'#ddd'}">${cnt[m]||'·'}</td>`).join('')}<td style="padding:4px 6px;text-align:right;font-size:9px;color:#445;border-left:1px solid #dde">${cnt.reduce((s,v)=>s+v,0)}</td></tr></tbody></table>`;
-  let det = '', cur = 0;
-  sal.forEach(m => {
-    const k = parseInt((m.fecha||'').slice(5,7))||0;
-    if (k !== cur) { cur = k; det += `<tr class="mh"><td colspan="3">${PC_MES_N[k]} ${year} · ${cnt[k]} canje${cnt[k]!==1?'s':''}</td><td style="text-align:right;white-space:nowrap">−${n(mes[k])} pts</td></tr>`; }
-    det += `<tr><td style="white-space:nowrap">${fmtFecha(m.fecha)}</td><td>${formatReferenciaLabel(m.referencia)}</td><td style="color:#555">${formatDescripcionPuntos(m.notas)||'—'}</td><td style="text-align:right;font-weight:700;color:#1d4ed8;white-space:nowrap">−${n(Number(m.puntos)||0)}</td></tr>`;
-  });
-  return `<div style="margin-bottom:20px">${titulo}${grid}<table class="sal-table"><thead><tr><th>Fecha</th><th>Referencia</th><th>Descripción</th><th style="text-align:right">Puntos</th></tr></thead><tbody>${det}</tbody></table></div>`;
+  // El detalle de cada canje ya sale en "Movimientos · solo salidas": aquí basta el cuadro mes a mes
+  return `<div style="margin-bottom:20px" class="pg-avoid">${titulo}${grid}</div>`;
 }
 
-// Listado de movimientos (todos, solo entradas o solo salidas) con el saldo actual al final
-function buildMovsPtsTable(movs, saldo, filtro) {
+// Las notas de un movimiento de Puntos empiezan por "GESTIONA: <usuario>" (canjes) o "INTROD. POR: <usuario>" (ganados a mano);
+// lo que sigue tras " · " es el concepto. Devuelve quién lo gestionó y el resto del texto.
+function splitNotasPts(notas) {
+  const m = String(notas||'').match(/^(?:GESTIONA|INTROD\. POR):\s*(.*?)(?:\s*·\s*([\s\S]*))?$/);
+  return m ? {quien:m[1].trim(), resto:(m[2]||'').trim()} : {quien:'', resto:String(notas||'').trim()};
+}
+
+// Listado de movimientos (todos, solo entradas o solo salidas). Sin saldo: ya sale en las tarjetas de resumen.
+function buildMovsPtsTable(movs, filtro) {
   const lista = filtro==='ganados' ? movs.filter(m=>m.tipo==='GANADO') : filtro==='canjeados' ? movs.filter(m=>m.tipo==='CANJEADO') : movs;
   const tit = filtro==='ganados' ? 'Movimientos · solo entradas' : filtro==='canjeados' ? 'Movimientos · solo salidas' : 'Movimientos';
-  return `<div class="section-title">${tit}</div><table class="mov-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Descripción</th><th style="text-align:right">Puntos</th></tr></thead><tbody>${lista.map(m => {
-    const ab = movPtsEsAbono(m), neg = ab || m.tipo==='CANJEADO';
-    return `<tr><td>${fmtFecha(m.fecha)}</td><td><span class="badge badge-${ab?'canjeado':m.tipo.toLowerCase()}">${ab?'ABONO':m.tipo}</span></td><td>${formatReferenciaLabel(m.referencia)}</td><td style="color:#555">${formatDescripcionPuntos(m.notas)}</td><td style="text-align:right;font-weight:700;color:${ab?'#dc2626':m.tipo==='CANJEADO'?'#1d4ed8':'#b45309'}">${neg?'−':'+'}${Math.abs(Number(m.puntos)||0).toLocaleString('es-ES')}</td></tr>`;
-  }).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo>=0?'#15803d':'#c0392b'};font-size:13px;white-space:nowrap">${saldo.toLocaleString('es-ES')} pts &nbsp;·&nbsp; ${ptsEur(saldo)}</td></tr></tbody></table>`;
+  const nw = 'white-space:nowrap';
+  return `<div class="section-title">${tit}</div><table class="mov-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Descripción</th><th>Gestiona</th><th style="text-align:right">Puntos</th></tr></thead><tbody>${lista.map(m => {
+    const ab = movPtsEsAbono(m), neg = ab || m.tipo==='CANJEADO', sal = m.tipo==='CANJEADO';
+    const {quien, resto} = splitNotasPts(m.notas);
+    const ref = sal ? pcEsc(m.referencia||'').trim() || 'REFERENCIA DESCONOCIDA' : formatReferenciaLabel(m.referencia);
+    const desc = sal ? pcEsc(resto) || 'CONCEPTO DESCONOCIDO' : formatDescripcionPuntos(resto);
+    return `<tr><td style="${nw}">${fmtFecha(m.fecha)}</td><td style="${nw}"><span class="badge badge-${ab?'canjeado':m.tipo.toLowerCase()}">${ab?'ABONO':m.tipo}</span></td><td${sal?` style="${nw}"`:''}>${ref}</td><td style="color:#555${sal?';'+nw:''}">${desc}</td><td style="color:#555;${nw}">${pcEsc(quien)||'—'}</td><td style="text-align:right;font-weight:700;${nw};color:${ab?'#dc2626':sal?'#1d4ed8':'#b45309'}">${neg?'−':'+'}${Math.abs(Number(m.puntos)||0).toLocaleString('es-ES')}</td></tr>`;
+  }).join('')}</tbody></table>`;
 }
 
 // Extracto de un cliente desde el cajón lateral (misma ficha que la impresión en bloque, con todo incluido)
@@ -4118,7 +4145,7 @@ function printClientPuntos() {
   pcOpenDoc(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Puntos — ${p.nombre}</title><style>*{box-sizing:border-box}${getPuntosPrintCSS()}</style></head><body>${buildPuntosPrintPage(p)}</body></html>`);
 }
 
-function getPuntosPrintCSS(){return`body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613;letter-spacing:.5px}.logo p{font-size:10px;color:#777;margin:3px 0 0;letter-spacing:.5px}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase;letter-spacing:1px}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A 0%,#004080 100%);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cliente-band .cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cliente-band .cli-nombre{font-size:18px;font-weight:900;letter-spacing:.5px}.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.stat-card{border-radius:8px;padding:14px 16px;text-align:center}.stat-card.ganado{background:#fff8ec;border:1.5px solid #f59e0b}.stat-card.canjeado{background:#eff6ff;border:1.5px solid #3b82f6}.stat-card.saldo{background:#f0fdf4;border:1.5px solid #22c55e}.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:6px}.stat-card.ganado .stat-label{color:#b45309}.stat-card.canjeado .stat-label{color:#1d4ed8}.stat-card.saldo .stat-label{color:#15803d}.stat-val{font-size:22px;font-weight:900}.stat-card.ganado .stat-val{color:#b45309}.stat-card.canjeado .stat-val{color:#1d4ed8}.stat-card.saldo .stat-val{color:#15803d}.stat-sub{font-size:9px;color:#888;margin-top:2px}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}.mov-table th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.mov-table td{padding:7px 10px;border-bottom:1px solid #eee}.mov-table tr:last-child td{border-bottom:2px solid #002D5A}.mov-table .total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.badge-ganado{background:#fff3cd;color:#b45309;border:1px solid #f59e0b}.badge-canjeado{background:#dbeafe;color:#1d4ed8;border:1px solid #3b82f6}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}.sal-table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:20px}.sal-table th{background:#1d4ed8;color:#fff;padding:6px 8px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.8px}.sal-table td{padding:5px 8px;border-bottom:1px solid #eee}.sal-table tr.mh td{background:#eff6ff;color:#1d4ed8;font-weight:800;border-bottom:1px solid #bfdbfe}tr{page-break-inside:avoid}thead{display:table-header-group}.pg-avoid{page-break-inside:avoid}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;}
+function getPuntosPrintCSS(){return`body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613;letter-spacing:.5px}.logo p{font-size:10px;color:#777;margin:3px 0 0;letter-spacing:.5px}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase;letter-spacing:1px}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A 0%,#004080 100%);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cliente-band .cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cliente-band .cli-nombre{font-size:18px;font-weight:900;letter-spacing:.5px}.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.stat-card{border-radius:8px;padding:14px 16px;text-align:center}.stat-card.ganado{background:#fff8ec;border:1.5px solid #f59e0b}.stat-card.canjeado{background:#eff6ff;border:1.5px solid #3b82f6}.stat-card.saldo{background:#f0fdf4;border:1.5px solid #22c55e}.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:6px}.stat-card.ganado .stat-label{color:#b45309}.stat-card.canjeado .stat-label{color:#1d4ed8}.stat-card.saldo .stat-label{color:#15803d}.stat-val{font-size:22px;font-weight:900}.stat-card.ganado .stat-val{color:#b45309}.stat-card.canjeado .stat-val{color:#1d4ed8}.stat-card.saldo .stat-val{color:#15803d}.stat-sub{font-size:9px;color:#888;margin-top:2px}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}.mov-table th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.mov-table td{padding:7px 10px;border-bottom:1px solid #eee}.mov-table tr:last-child td{border-bottom:2px solid #002D5A}.mov-table .total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.badge-ganado{background:#fff3cd;color:#b45309;border:1px solid #f59e0b}.badge-canjeado{background:#dbeafe;color:#1d4ed8;border:1px solid #3b82f6}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}.ficha{display:flex;flex-direction:column;min-height:250mm}.ficha>.footer{margin-top:auto;padding-top:56px}.sal-table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:20px}.sal-table th{background:#1d4ed8;color:#fff;padding:6px 8px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.8px}.sal-table td{padding:5px 8px;border-bottom:1px solid #eee}.sal-table tr.mh td{background:#eff6ff;color:#1d4ed8;font-weight:800;border-bottom:1px solid #bfdbfe}tr{page-break-inside:avoid}thead{display:table-header-group}.pg-avoid{page-break-inside:avoid}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;}
 function printDoc(html){pcOpenDoc(html);}
 function printHeader(cliente,titulo,subtitulo){return`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${titulo}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:32px;color:#000}.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:16px;margin-bottom:24px}.logo-area h1{font-size:22px;font-weight:900;margin:0;color:#E20613}.logo-area p{font-size:11px;color:#666;margin:2px 0}.doc-info{text-align:right;font-size:12px;color:#444}.doc-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#002D5A}.cliente-box{background:#f4f4f4;border:1px solid #ddd;border-radius:6px;padding:12px 16px;margin-bottom:20px}.cliente-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#666;margin-bottom:4px}.cliente-nombre{font-size:16px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}th{background:#002D5A;color:#fff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase}td{padding:8px 12px;border-bottom:1px solid #eee}tr:last-child td{border-bottom:2px solid #002D5A}.total-row td{font-weight:700;font-size:13px;background:#f9f9f9}.footer{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px}.firma-box{border-top:1px solid #000;padding-top:6px;font-size:11px;color:#666;text-align:center}@media print{body{padding:20px}}</style></head><body><div class="header"><div class="logo-area"><h1>RECAMBIOS IBIZA</h1><p>${subtitulo}</p></div><div class="doc-info"><div>${titulo}</div><div style="font-size:11px;color:#888">${new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})}</div></div></div><div class="cliente-box"><div class="cliente-label">Cliente</div><div class="cliente-nombre">${cliente}</div></div>`;}
 
