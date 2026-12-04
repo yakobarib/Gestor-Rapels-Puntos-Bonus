@@ -650,7 +650,7 @@
     <div class="sec-header">
       <div>
         <div class="sec-title">Rapel de Herramienta</div>
-        <div class="sec-sub">Bolsa de rapel por cliente · Ejercicio 2026</div>
+        <div class="sec-sub">Bolsa de rapel por cliente · Ejercicio <span class="ej-year">2026</span></div>
       </div>
       <div class="edit-only" style="display:flex;gap:8px">
         <button class="btn btn-green btn-sm" onclick="openQuickAction('rapel','INGRESO')">
@@ -708,7 +708,7 @@
     <div class="sec-header">
       <div>
         <div class="sec-title">Puntos de Fidelización</div>
-        <div class="sec-sub">Bolsa de puntos por cliente · Ejercicio 2026</div>
+        <div class="sec-sub">Bolsa de puntos por cliente · Ejercicio <span class="ej-year">2026</span></div>
       </div>
       <div class="edit-only" style="display:flex;gap:8px">
         <button class="btn btn-green btn-sm" onclick="openQuickAction('puntos','GANADO')">
@@ -771,7 +771,7 @@
     <div class="sec-header">
       <div>
         <div class="sec-title">Bonus de Fidelización</div>
-        <div class="sec-sub">Bolsa de bonus por cliente · Ejercicio 2026</div>
+        <div class="sec-sub">Bolsa de bonus por cliente · Ejercicio <span class="ej-year">2026</span></div>
       </div>
       <div class="edit-only" style="display:flex;gap:8px">
         <button class="btn btn-green btn-sm" onclick="openQuickAction('bonus','GANADO')">
@@ -1048,7 +1048,7 @@
         <ul>
           <li>El botón <strong>Imprimir</strong> de Rapel, Puntos y Bonus abre una ventana grande en 3 pasos: marca los <strong>clientes</strong> (con buscador y filtros), elige <strong>qué quieres sacar</strong> y comprueba la <strong>vista previa real</strong> del documento, con los datos del primer cliente marcado, antes de imprimir.</li>
           <li><strong>Puntos</strong> tiene tres tipos de documento: <em>Extracto por cliente</em>, <em>Cuadro mes a mes</em> y <em>Resumen del mes</em>.</li>
-          <li><strong>Extracto por cliente:</strong> activa o desactiva cada sección — tarjetas de resumen, evolución de consumo, <em>entradas mensuales</em> (lo ganado cada mes por categoría), <em>salidas mensuales</em> (los canjes de cada mes, con el detalle de cada uno), listado de movimientos (todos, solo entradas, solo salidas o ninguno) y firmas. También eliges el año de las tablas mensuales.</li>
+          <li><strong>Extracto por cliente:</strong> activa o desactiva cada sección — tarjetas de resumen, evolución de consumo, <em>entradas mensuales</em> (lo ganado cada mes por categoría), <em>salidas mensuales</em> (los canjes de cada mes, con el detalle de cada uno), <em>movimientos de entrada</em> y <em>movimientos de salida</em> (el listado detallado; con las dos activadas salen todos) y firmas.</li>
           <li><strong>Cuadro mes a mes:</strong> un único documento apaisado con todos los clientes marcados, una fila por cliente y una columna por mes. Puedes ver entradas, salidas o ambas, añadir el saldo actual y ocultar a los clientes sin movimientos.</li>
           <li><strong>Resumen del mes:</strong> una página con los totales de todos los clientes (el mes elegido y el acumulado del año).</li>
           <li>El botón <strong>Excel</strong> (solo en Puntos) exporta los mismos clientes y opciones: hoja de resumen, movimientos y, si has activado entradas o salidas, una hoja mensual.</li>
@@ -1085,6 +1085,17 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.40</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Centro de impresión de Puntos: el desplegable "Listado de movimientos" pasa a ser dos tarjetas, <strong>Movimientos de entrada</strong> y <strong>Movimientos de salida</strong>; con las dos activadas salen todos los movimientos, y con ninguna no se incluye el listado</li>
+            <li>Se oculta el selector "Año de las tablas mensuales" (se usa siempre el año en curso) para ahorrar espacio</li>
+            <li>El año de los subtítulos de Rapel, Puntos y Bonus ("Ejercicio ...") se actualiza solo, siguiendo el año en curso igual que el Cierre Año; el alta de un cliente de Rapel también usa ese año</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.39</span>
@@ -2375,7 +2386,9 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.39';
+const APP_VERSION = 'v4.40';
+// El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
+function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
   document.querySelectorAll('.app-version-badge').forEach(el => el.textContent = APP_VERSION);
   const about = document.getElementById('appVersionAbout');
@@ -3327,7 +3340,7 @@ async function saveQuickAction() {
     setSaving();
     if(tipo==='rapel') {
       if(db.rapels.find(r=>r.nombre===nombre)){alert('Ya existe este cliente');return;}
-      const res = await resolverClienteNuevo(nombre, 'en_rapel', {ejercicio:2026});
+      const res = await resolverClienteNuevo(nombre, 'en_rapel', {ejercicio:new Date().getFullYear()});
       if(res.error){alert('Error: '+res.error.message);setError();return;}
       let nc=db.rapels.find(x=>x.id===res.id);
       if(!nc){ nc={...res.cliente,movimientos:[]}; db.rapels.push(nc); db.rapels.sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
@@ -3522,7 +3535,9 @@ async function saveEditMov() {
 // ══ PRINT ══ Centro de impresión: modal grande con clientes + opciones por tipo de documento + vista previa en vivo.
 // Un solo motor para los 3 paneles: Puntos tiene 3 tipos de documento (extracto / cuadro general / resumen), Rapel y Bonus solo extracto.
 const PRINT_BASE_CSS = `body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613}.logo p{font-size:10px;color:#777;margin:3px 0 0}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A,#004080);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cli-nombre{font-size:18px;font-weight:900}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase}td{padding:7px 10px;border-bottom:1px solid #eee}.total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;
-const PC_DEF = {tarjetas:true, consumo:true, entradas:true, salidas:true, movs:'todos', firmas:true};
+const PC_DEF = {tarjetas:true, consumo:true, entradas:true, salidas:true, movEnt:true, movSal:true, firmas:true};
+// Las dos tarjetas de movimientos (entrada / salida) se traducen al filtro del listado: ambas = todos, ninguna = no se incluye
+const movsModo = o => o.movEnt && o.movSal ? 'todos' : o.movEnt ? 'ganados' : o.movSal ? 'canjeados' : 'ninguno';
 const PC_MES_C = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const PC_MES_N = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const PC_NOMBRES = {rapel:'Rapel', puntos:'Puntos', bonus:'Bonus'};
@@ -3629,8 +3644,7 @@ function pcSetMode(k) {
 const pcTg = (sc,k,ico,t,s,on,badge) =>
   `<label class="pc-tg${on?' on':''}"><input type="checkbox" data-sc="${sc}" data-k="${k}"${on?' checked':''}><span class="pc-tg-i">${ico}</span><span class="pc-tg-t"><b>${t}${badge?` <em>${badge}</em>`:''}</b><small>${s}</small></span><span class="pc-sw"></span></label>`;
 function pcRenderOpts() {
-  const el = document.getElementById('pcOptsBody'), n = pc.tipo==='puntos' ? 3 : 2, yNow = new Date().getFullYear();
-  const yearSel = `<label class="pc-sel"><span>Año de las tablas mensuales</span><select data-sc="pc" data-k="year">${[0,1,2].map(i => `<option value="${yNow-i}"${pc.year===yNow-i?' selected':''}>${yNow-i}</option>`).join('')}</select></label>`;
+  const el = document.getElementById('pcOptsBody'), n = pc.tipo==='puntos' ? 3 : 2;
   let h = '';
   if (pc.tipo==='puntos' && pc.mode==='extractos') {
     const o = pc.o;
@@ -3639,15 +3653,10 @@ function pcRenderOpts() {
       ${pcTg('o','consumo','📈','Evolución de consumo','Año anterior frente al actual, por categoría',o.consumo)}
       ${pcTg('o','entradas','⬆','Entradas mensuales','Lo que ha ganado cada mes, sumado por categoría (desglose mensual)',o.entradas)}
       ${pcTg('o','salidas','⬇','Salidas mensuales (canjes)','Lo que ha canjeado cada mes, con el detalle de cada canje',o.salidas,'NUEVO')}
+      ${pcTg('o','movEnt','📥','Movimientos de entrada','Cada entrada de puntos (ganados) con su fecha y descripción',o.movEnt)}
+      ${pcTg('o','movSal','📤','Movimientos de salida','Cada canje de puntos con su fecha y descripción',o.movSal)}
       ${pcTg('o','firmas','✍','Firmas','Recuadros de firma del cliente y de Recambios Ibiza',o.firmas)}
-    </div>
-    <div class="pc-selrow">
-      <label class="pc-sel"><span>Listado de movimientos</span><select data-sc="o" data-k="movs">
-        <option value="todos"${o.movs==='todos'?' selected':''}>Todos (entradas y salidas)</option>
-        <option value="ganados"${o.movs==='ganados'?' selected':''}>Solo entradas (ganados)</option>
-        <option value="canjeados"${o.movs==='canjeados'?' selected':''}>Solo salidas (canjes)</option>
-        <option value="ninguno"${o.movs==='ninguno'?' selected':''}>No incluir el listado</option>
-      </select></label>${yearSel}</div>`;
+    </div>`;
   } else if (pc.tipo==='puntos' && pc.mode==='cuadro') {
     const d = pc.cu.datos;
     const dc = (v,ico,t,s) => `<label class="pc-mode${d===v?' sel':''}"><input type="radio" name="pcDatos" data-sc="cu" data-k="datos" value="${v}"${d===v?' checked':''}><span class="pc-mode-i">${ico}</span><span class="pc-mode-t">${t}</span><span class="pc-mode-s">${s}</span></label>`;
@@ -3659,7 +3668,6 @@ function pcRenderOpts() {
         ${pcTg('cu','saldo','◆','Columna de saldo actual','El saldo total de cada cliente al final de la fila',pc.cu.saldo)}
         ${pcTg('cu','vacios','🧹','Ocultar clientes sin movimientos','Quita a los que no tienen entradas ni salidas en el año elegido',pc.cu.vacios)}
       </div>
-      <div class="pc-selrow">${yearSel}</div>
       <div class="pc-note">Es un único documento (apaisado) con todos los clientes marcados: una fila por cliente y una columna por mes, sin una hoja por cada uno.</div>`;
   } else if (pc.tipo==='puntos') {
     h = `<div class="pc-sec-t">${n} · Mes del resumen</div>
@@ -3727,14 +3735,14 @@ function pcRenderSummary() {
   const el = document.getElementById('pcSummary'), n = pc.sel.size, esPts = pc.tipo==='puntos';
   const sinClientes = !(esPts && pc.mode==='resumen') && !n;
   const o = pc.o;
-  const sinSecciones = esPts && pc.mode==='extractos' && !(o.tarjetas||o.consumo||o.entradas||o.salidas||o.firmas||o.movs!=='ninguno');
+  const sinSecciones = esPts && pc.mode==='extractos' && !(o.tarjetas||o.consumo||o.entradas||o.salidas||o.firmas||o.movEnt||o.movSal);
   let txt, ok = true;
   if (sinClientes) { txt = '⚠ Selecciona al menos un cliente'; ok = false; }
   else if (sinSecciones) { txt = '⚠ Marca al menos una sección'; ok = false; }
   else if (esPts && pc.mode==='resumen') txt = `Resumen de <b>todos los clientes</b> · ${PC_MES_N[parseInt((pc.mes||'').slice(5,7))]||''} ${(pc.mes||'').slice(0,4)}`;
   else if (esPts && pc.mode==='cuadro') txt = `<b>${n}</b> cliente${n!==1?'s':''} · Cuadro ${pc.year} · ${pc.cu.datos==='ambos'?'entradas y salidas':pc.cu.datos}`;
   else {
-    const secs = esPts ? [o.tarjetas&&'Resumen', o.consumo&&'Consumo', o.entradas&&'Entradas', o.salidas&&'Salidas', o.movs!=='ninguno'&&'Listado', o.firmas&&'Firmas'].filter(Boolean).join(' · ') : (pc.o.firmas?'Con firmas':'Sin firmas');
+    const secs = esPts ? [o.tarjetas&&'Resumen', o.consumo&&'Consumo', o.entradas&&'Entradas', o.salidas&&'Salidas', (o.movEnt||o.movSal)&&'Listado', o.firmas&&'Firmas'].filter(Boolean).join(' · ') : (pc.o.firmas?'Con firmas':'Sin firmas');
     txt = `<b>${n}</b> cliente${n!==1?'s':''} · ${secs}`;
   }
   el.innerHTML = txt;
@@ -3754,7 +3762,7 @@ function pcRun(kind) {
   if (kind==='excel') {
     const mens = pc.mode==='cuadro' ? {year:pc.year, datos:pc.cu.datos}
       : (o.entradas||o.salidas) ? {year:pc.year, datos:o.entradas&&o.salidas?'ambos':o.entradas?'entradas':'salidas'} : null;
-    const wb = buildExcelPuntos(lista, {movs:pc.mode==='cuadro'?'ninguno':o.movs, mensual:mens});
+    const wb = buildExcelPuntos(lista, {movs:pc.mode==='cuadro'?'ninguno':movsModo(o), mensual:mens});
     XLSX.writeFile(wb, mens ? `Puntos ${pc.year} - ${lista.length} clientes.xlsx` : `Puntos - ${lista.length} clientes.xlsx`);
     return;
   }
@@ -4031,7 +4039,7 @@ function buildPuntosPrintPage(p, o) {
   const maxMes = getMaxMes(p.movimientos, year);
   const stats = o.tarjetas ? `<div class="stats-row"><div class="stat-card ganado"><div class="stat-label">★ Puntos Ganados</div><div class="stat-val">${ganado.toLocaleString('es-ES')}</div></div><div class="stat-card canjeado"><div class="stat-label">⇄ Puntos Canjeados</div><div class="stat-val">${canjeado.toLocaleString('es-ES')}</div></div><div class="stat-card saldo"><div class="stat-label">◆ Saldo Actual</div><div class="stat-val">${saldo.toLocaleString('es-ES')}</div></div></div>` : '';
   const firmas = o.firmas ? `<div class="footer"><div class="firma-box">Firma ${p.nombre}</div><div class="firma-box">Firma Recambios Ibiza</div></div>` : '';
-  return `<div class="page-header"><div class="logo"></div><div class="doc-meta"><div class="doc-date">${pcFecha()}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente ${p.codigo_erp?'· '+p.codigo_erp:''}</div><div class="cli-nombre">${p.nombre}</div></div><div style="text-align:right;opacity:.8;font-size:10px">${movs.length} movimiento${movs.length!==1?'s':''}</div></div>${stats}${o.consumo?buildConsumoPtsHtml(p,year,maxMes):''}${o.entradas?buildMonthlyPtsTable(p.movimientos,year,maxMes):''}${o.salidas?buildSalidasPtsTable(p.movimientos,year):''}${o.movs!=='ninguno'?buildMovsPtsTable(movs,saldo,o.movs):''}${firmas}`;
+  return `<div class="page-header"><div class="logo"></div><div class="doc-meta"><div class="doc-date">${pcFecha()}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente ${p.codigo_erp?'· '+p.codigo_erp:''}</div><div class="cli-nombre">${p.nombre}</div></div><div style="text-align:right;opacity:.8;font-size:10px">${movs.length} movimiento${movs.length!==1?'s':''}</div></div>${stats}${o.consumo?buildConsumoPtsHtml(p,year,maxMes):''}${o.entradas?buildMonthlyPtsTable(p.movimientos,year,maxMes):''}${o.salidas?buildSalidasPtsTable(p.movimientos,year):''}${movsModo(o)!=='ninguno'?buildMovsPtsTable(movs,saldo,movsModo(o)):''}${firmas}`;
 }
 
 // Evolución de consumo (año anterior frente al actual, por categoría)
@@ -5799,6 +5807,7 @@ document.addEventListener('keydown',e=>{
 
 // ══ INIT ══
 renderAppVersion();
+renderEjercicio();
 pcInit();
 initAuth();
 </script>
