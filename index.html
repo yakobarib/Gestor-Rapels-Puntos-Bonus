@@ -71,7 +71,7 @@
   .tab{display:none;flex-direction:column;flex:1;min-height:0}.tab.active{display:flex}
   .tab-top{flex-shrink:0;padding:20px 28px 0;max-width:1400px;width:100%;margin:0 auto}
   .tab-scroll{flex:1;min-height:0;overflow:auto;padding:0 28px 80px;max-width:1400px;width:100%;margin:0 auto}
-  #consumoWrap{position:sticky;top:0;z-index:10;background:var(--bg)}
+  #consumoWrap{position:sticky;top:0;z-index:10;background:var(--surface)}
   #tab-dashboard .tab-scroll{padding-top:20px}
 
   .kpi-section{margin-bottom:10px}
@@ -153,7 +153,7 @@
   .consumo-pct-num{text-align:left;font-family:var(--font-mono);font-size:13px;font-weight:700}
   .consumo-sep-left{border-left:2px solid var(--border) !important}
   .consumo-group-hd{text-align:center !important;font-size:9px;letter-spacing:1px;color:var(--text-dim);border-bottom:1px solid var(--border);padding-bottom:4px}
-  .consumo-group-hd-main{color:#fff !important;font-size:11px !important}
+  .consumo-group-hd-main{color:var(--text) !important;font-size:11px !important}
   .consumo-group-row th{padding-bottom:2px;border-bottom:none}
   .consumo-sep{border-left:2px solid var(--border) !important;padding-left:14px !important}
   .consumo-pct{font-family:var(--font-mono);font-weight:700;text-align:right;font-size:14px;min-width:56px}
@@ -186,13 +186,13 @@
   .modal-title{font-size:18px;font-weight:800;margin-bottom:4px}
   .modal-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-bottom:20px}
   /* ── Centro de impresión ── */
-  .modal.pc-modal{max-width:1180px;padding:0;display:flex;flex-direction:column;height:min(90vh,880px);overflow:hidden}
+  .modal.pc-modal{max-width:1600px;padding:0;display:flex;flex-direction:column;height:min(92vh,960px);overflow:hidden}
   .pc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 26px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
   .pc-head .modal-title{font-size:22px;margin:0}
   .pc-head .modal-sub{margin:4px 0 0}
   .pc-close{border:1px solid var(--border);background:var(--surface2);width:34px;height:34px;border-radius:8px;cursor:pointer;color:var(--text-dim);font-size:14px;flex-shrink:0}
   .pc-close:hover{border-color:var(--accent);color:var(--accent)}
-  .pc-body{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 250px}
+  .pc-body{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) clamp(340px,32vw,520px)}
   .pc-col{padding:18px 20px;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
   .pc-col+.pc-col{border-left:1px solid var(--border)}
   .pc-sec-t{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-faint);margin-top:2px}
@@ -245,38 +245,17 @@
   .pc-sel select:focus,.pc-sel input:focus{border-color:var(--accent)}
   .pc-note{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);line-height:1.55;padding:10px 12px;border:1px dashed var(--border);border-radius:10px}
   .pc-prev{background:var(--surface2)}
-  .pc-sheet{background:#fff;border:1px solid #cfd4dc;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.22);width:100%;aspect-ratio:210/297;padding:10px;display:flex;flex-direction:column;gap:5px;overflow:hidden;transition:aspect-ratio .2s}
+  .pc-sheet{position:relative;background:#fff;border:1px solid #cfd4dc;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.28);width:100%;aspect-ratio:210/297;overflow:hidden;flex-shrink:0;transition:aspect-ratio .2s}
   .pc-sheet.land{aspect-ratio:297/210}
-  .pc-sheet>*{animation:pvIn .25s ease both}
-  @keyframes pvIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-  .pv-hd{display:flex;justify-content:space-between;border-bottom:2px solid #E20613;padding-bottom:4px}
-  .pv-hd i{display:block;height:5px;width:30%;background:#aab2c0;border-radius:2px}.pv-hd i+i{width:16%}
-  .pv-band{height:16px;border-radius:4px;background:linear-gradient(135deg,#002D5A,#004080)}
-  .pv-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  .pv-cards i{display:block;height:16px;border-radius:4px;border:1.5px solid}
-  .pv-cards .g{background:#fff8ec;border-color:#f59e0b}.pv-cards .c{background:#eff6ff;border-color:#3b82f6}.pv-cards .s{background:#f0fdf4;border-color:#22c55e}
-  .pv-cap{font-family:var(--font-mono);font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#002D5A;border-bottom:1px solid #002D5A;padding-bottom:2px;margin-top:3px}
-  .pv-cap.t{font-size:8px;border:none}
-  .pv-cap.new{color:#1d4ed8;border-color:#1d4ed8}
-  .pv-cap.new::after{content:' · NUEVO';color:#E20613}
-  .pv-lines{display:flex;flex-direction:column;gap:3px}
-  .pv-lines i{display:block;height:5px;background:#c3cad6;border-radius:2px}
-  .pv-lines i:nth-child(odd){background:#d9dee7}
-  .pv-lines.s i{background:#b3cff9}
-  .pv-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
-  .pv-grid i{display:block;height:9px;border-radius:2px}
-  .pv-grid.e i{background:#f9c97a}.pv-grid.s i{background:#9fc0f7}
-  .pv-firmas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto;padding-top:6px}
-  .pv-firmas i{display:block;border-top:1px solid #aab}
-  .pv-row{display:grid;grid-template-columns:2.4fr repeat(12,1fr) 1.2fr;gap:2px;align-items:center}
-  .pv-row.hdr{background:#002D5A;border-radius:3px;height:9px}
-  .pv-row i{display:block;height:6px;border-radius:2px;background:#c3cad6}
-  .pv-row b{display:block;height:6px;border-radius:2px;background:#aab2c0}
-  .pv-row s{display:none}
-  .pv-row.e{background:#fffaf1;padding:2px 0}.pv-row.s{background:#f4f8ff;padding:2px 0;border-bottom:1px solid #cfd4dc}
-  .pv-row.e i{background:#f9c97a}.pv-row.s i{background:#9fc0f7}
-  .pv-row.tot{background:#f0f4ff;border-top:2px solid #002D5A;height:10px}
-  .pv-empty{font-size:9px;color:#889;text-align:center;padding:30px 0}
+  .pc-sheet iframe{position:absolute;top:0;left:0;border:0;background:#fff;transform-origin:0 0}
+  .pc-sheet{cursor:zoom-in}
+  .pc-sheet iframe{pointer-events:none}
+  .pc-sheet.zoom{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:500;cursor:default;box-shadow:0 0 0 100vmax rgba(0,0,0,.7),0 24px 70px rgba(0,0,0,.55)}
+  .pc-sheet.zoom iframe{pointer-events:auto}
+  .pc-zoom-x{display:none;position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.72);color:#fff;font-size:15px;cursor:pointer}
+  .pc-sheet.zoom .pc-zoom-x{display:block}
+  .pc-prev-hint{opacity:.75}
+  .pc-prev-empty{position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;color:#6b7280;font-size:14px;line-height:1.5;background:#fff}
   .pc-prev-note{font-size:10px;color:var(--text-dim);text-align:center;line-height:1.5}
   .pc-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 26px;border-top:1px solid var(--border);background:var(--surface2);flex-shrink:0;flex-wrap:wrap}
   .pc-summary{font-size:13px;color:var(--text-dim)}
@@ -1067,7 +1046,7 @@
       <div class="help-section">
         <h3>Imprimir y exportar (Centro de impresión)</h3>
         <ul>
-          <li>El botón <strong>Imprimir</strong> de Rapel, Puntos y Bonus abre una ventana grande en 3 pasos: marca los <strong>clientes</strong> (con buscador y filtros), elige <strong>qué quieres sacar</strong> y comprueba la <strong>vista previa</strong> de la hoja antes de imprimir.</li>
+          <li>El botón <strong>Imprimir</strong> de Rapel, Puntos y Bonus abre una ventana grande en 3 pasos: marca los <strong>clientes</strong> (con buscador y filtros), elige <strong>qué quieres sacar</strong> y comprueba la <strong>vista previa real</strong> del documento, con los datos del primer cliente marcado, antes de imprimir.</li>
           <li><strong>Puntos</strong> tiene tres tipos de documento: <em>Extracto por cliente</em>, <em>Cuadro mes a mes</em> y <em>Resumen del mes</em>.</li>
           <li><strong>Extracto por cliente:</strong> activa o desactiva cada sección — tarjetas de resumen, evolución de consumo, <em>entradas mensuales</em> (lo ganado cada mes por categoría), <em>salidas mensuales</em> (los canjes de cada mes, con el detalle de cada uno), listado de movimientos (todos, solo entradas, solo salidas o ninguno) y firmas. También eliges el año de las tablas mensuales.</li>
           <li><strong>Cuadro mes a mes:</strong> un único documento apaisado con todos los clientes marcados, una fila por cliente y una columna por mes. Puedes ver entradas, salidas o ambas, añadir el saldo actual y ocultar a los clientes sin movimientos.</li>
@@ -1106,6 +1085,17 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.38</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Todos los documentos impresos (extractos, justificantes, cuadro, resumen, histórico) salen ya con la misma tipografía Inter que la aplicación</li>
+            <li>La <strong>vista previa</strong> del Centro de impresión es ahora el <strong>documento real</strong> (con los datos del primer cliente marcado) y mucho más grande, legible a tamaño de lectura; se actualiza al cambiar cualquier opción</li>
+            <li>El cuadro <strong>Evolución de Consumo</strong> de Puntos tiene el mismo fondo y contraste que <strong>Meses Importados</strong>, en modo claro y oscuro</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.37</span>
@@ -1774,8 +1764,9 @@
       </section>
       <section class="pc-col pc-prev">
         <div class="pc-sec-t">Vista previa</div>
-        <div class="pc-sheet" id="pcSheet"></div>
+        <div class="pc-sheet" id="pcSheet"><iframe id="pcFrame" title="Vista previa del documento" sandbox="allow-same-origin"></iframe><div class="pc-prev-empty" id="pcPrevEmpty" style="display:none"></div><button type="button" class="pc-zoom-x" id="pcZoomX" title="Cerrar (Esc)">✕</button></div>
         <div class="pc-prev-note" id="pcPrevNote"></div>
+        <div class="pc-prev-note pc-prev-hint">🔍 Pulsa sobre la hoja para verla a pantalla grande</div>
       </section>
     </div>
     <div class="pc-foot">
@@ -2375,7 +2366,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.37';
+const APP_VERSION = 'v4.38';
 function renderAppVersion() {
   document.querySelectorAll('.app-version-badge').forEach(el => el.textContent = APP_VERSION);
   const about = document.getElementById('appVersionAbout');
@@ -3548,11 +3539,18 @@ function pcMeta(tipo, c) {
   const s = pStats(c).saldo, y = String(new Date().getFullYear());
   return {txt:pts(s), neg:s<0, saldo:s>0, canjes:(c.movimientos||[]).some(m=>m.tipo==='CANJEADO'&&(m.fecha||'').startsWith(y))};
 }
+// Los documentos se abren en una ventana aparte, que no hereda las fuentes de la app: se les inyecta Inter y se espera a que cargue
+// antes de lanzar la impresión (si no hay red, a los 3 s imprime con la fuente de reserva).
+const PRINT_FONT_HEAD = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>*{font-family:Inter,"Segoe UI",Arial,sans-serif !important;font-variant-numeric:tabular-nums}</style>';
+const pcWithFont = html => html.includes('</head>') ? html.replace('</head>', PRINT_FONT_HEAD + '</head>') : PRINT_FONT_HEAD + html;
 function pcOpenDoc(html) {
   const w = window.open('','_blank','width=900,height=1000');
   if (!w) { alert('El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para esta página y vuelve a intentarlo.'); return; }
-  w.document.write(html); w.document.close();
-  setTimeout(()=>{w.focus();w.print();},400);
+  w.document.write(pcWithFont(html)); w.document.close();
+  let hecho = false;
+  const imprimir = () => { if (hecho) return; hecho = true; try { w.focus(); w.print(); } catch(_) {} };
+  setTimeout(imprimir, 3000);
+  w.addEventListener('load', () => { const f = w.document.fonts; (f && f.ready ? f.ready : Promise.resolve()).then(() => setTimeout(imprimir, 150)); });
 }
 
 // ── Apertura y estado ──
@@ -3566,6 +3564,7 @@ function openPrintCenter(tipo) {
     year:new Date().getFullYear(), mes:defaultResumenMes()
   };
   document.getElementById('pcSearch').value = '';
+  pcToggleZoom(false);
   document.getElementById('ovlPrint').classList.add('open');
   pcRenderAll();
 }
@@ -3597,7 +3596,7 @@ function pcRenderClients() {
 }
 function pcSelectVisible(on) {
   pcVisible().forEach(c => on ? pc.sel.add(c.id) : pc.sel.delete(c.id));
-  pcRenderClients(); pcRenderSummary();
+  pcRenderClients(); pcRenderSummary(); pcPreviewSoon();
 }
 function pcUpdateCount() {
   const total = pcLista(pc.tipo).length;
@@ -3667,36 +3666,52 @@ function pcRenderOpts() {
 
 // ── Columna 3: vista previa orientativa (maqueta de la hoja) ──
 function pcRenderPreview() {
-  const sh = document.getElementById('pcSheet'), note = document.getElementById('pcPrevNote');
-  const o = pc.o, mk = (c,n) => `<i class="${c||''}"></i>`.repeat(n);
-  const cap = (t,cls) => `<div class="pv-cap${cls?' '+cls:''}">${t}</div>`;
-  let h = '', land = false;
-  if (pc.tipo==='puntos' && pc.mode==='cuadro') {
+  const sh = document.getElementById('pcSheet'), fr = document.getElementById('pcFrame'),
+        empty = document.getElementById('pcPrevEmpty'), note = document.getElementById('pcPrevNote');
+  const esPts = pc.tipo === 'puntos';
+  const sel = pcSelected().sort((a,b) => a.nombre.localeCompare(b.nombre,'es'));
+  let html = '', land = false, nt = '', msg = '';
+  if (esPts && pc.mode === 'resumen') { html = buildResumenPuntosHtml(); nt = 'Resumen de todos los clientes del programa'; }
+  else if (!sel.length) msg = 'Marca al menos un cliente para ver cómo quedará';
+  else if (esPts && pc.mode === 'cuadro') {
     land = true;
-    const d = pc.cu.datos, e = `<div class="pv-row e">${mk('',12)}<b></b>${pc.cu.saldo?'<s></s>':''}</div>`, s = `<div class="pv-row s">${mk('',12)}<b></b>${pc.cu.saldo?'<s></s>':''}</div>`;
-    const grp = d==='ambos' ? e+s : d==='entradas' ? e : s;
-    h = `<div class="pv-hd"><i></i><i></i></div>${cap('Entradas y salidas · '+pc.year,'t')}<div class="pv-row hdr">${mk('',12)}<b></b>${pc.cu.saldo?'<s></s>':''}</div>${grp.repeat(4)}<div class="pv-row tot">${mk('',12)}<b></b></div>`;
-    note.textContent = 'Un solo documento apaisado con todos los clientes marcados.';
-  } else if (pc.tipo==='puntos' && pc.mode==='resumen') {
-    h = `<div class="pv-hd"><i></i><i></i></div>${cap('Resumen de Puntos','t')}<div class="pv-cards">${mk('g',1)}${mk('c',1)}${mk('s',1)}</div><div class="pv-cards">${mk('g',1)}${mk('c',1)}${mk('s',1)}</div>${cap('Desglose por categoría')}<div class="pv-lines">${mk('',6)}</div>`;
-    note.textContent = 'Una página con los totales de todos los clientes.';
-  } else if (pc.tipo==='puntos') {
-    const bl = [];
-    if (o.tarjetas) bl.push(`<div class="pv-cards">${mk('g',1)}${mk('c',1)}${mk('s',1)}</div>`);
-    if (o.consumo) bl.push(`${cap('Evolución de consumo')}<div class="pv-lines">${mk('',3)}</div>`);
-    if (o.entradas) bl.push(`${cap('Entradas mensuales')}<div class="pv-grid e">${mk('',12)}</div>`);
-    if (o.salidas) bl.push(`${cap('Salidas mensuales (canjes)','new')}<div class="pv-grid s">${mk('',12)}</div><div class="pv-lines s">${mk('',2)}</div>`);
-    if (o.movs!=='ninguno') bl.push(`${cap('Movimientos')}<div class="pv-lines">${mk('',o.salidas&&o.entradas?3:5)}</div>`);
-    if (o.firmas) bl.push('<div class="pv-firmas"><i></i><i></i></div>');
-    h = `<div class="pv-hd"><i></i><i></i></div><div class="pv-band"></div>${bl.length?bl.join(''):'<div class="pv-empty">Marca alguna sección</div>'}`;
-    note.textContent = 'Vista orientativa: el documento usa los datos reales de cada cliente.';
+    html = buildCuadroPuntosHtml(sel.slice(0, 12), Object.assign({}, pc.cu, {year:pc.year}))
+      .replace('</head>', '<style>body{padding:10mm !important}</style></head>');
+    nt = sel.length > 12 ? `Muestra los 12 primeros de ${sel.length} clientes` : `${sel.length} cliente${sel.length!==1?'s':''}`;
   } else {
-    h = `<div class="pv-hd"><i></i><i></i></div><div class="pv-band"></div><div class="pv-lines">${mk('',6)}</div>${pc.o.firmas?'<div class="pv-firmas"><i></i><i></i></div>':''}`;
-    note.textContent = 'Vista orientativa: el documento usa los datos reales de cada cliente.';
+    html = buildClientsDocHtml(pc.tipo, [sel[0]], Object.assign({}, pc.o, {year:pc.year}));
+    nt = `Ficha de ${sel[0].nombre}` + (sel.length > 1 ? ` · se imprimirán ${sel.length}` : '');
   }
-  sh.className = 'pc-sheet' + (land ? ' land' : '');
-  sh.innerHTML = h;
+  const eraZoom = sh.classList.contains('zoom');
+  sh.className = 'pc-sheet' + (land ? ' land' : '') + (eraZoom ? ' zoom' : '');
+  if (eraZoom) { const z = parseFloat(document.documentElement.style.zoom) || 1; sh.style.width = Math.min(innerWidth * 0.94 / z, innerHeight * 0.94 / z * (land ? 1.4142 : 0.7071)) + 'px'; }
+  empty.textContent = msg; empty.style.display = msg ? 'flex' : 'none';
+  fr.style.visibility = (html && !msg) ? 'visible' : 'hidden';
+  fr.srcdoc = (html && !msg) ? pcWithFont(html) : '';
+  note.textContent = nt ? 'Vista previa real · ' + nt : '';
+  pcFitFrame();
 }
+// Ampliar la hoja a pantalla grande (y volver). El ancho se calcula aquí porque vw/vh ignoran el zoom de "Tamaño de letra".
+function pcToggleZoom(on) {
+  const sh = document.getElementById('pcSheet'); if (!sh) return;
+  if (on === undefined) on = !sh.classList.contains('zoom');
+  sh.classList.toggle('zoom', on);
+  if (on) {
+    const z = parseFloat(document.documentElement.style.zoom) || 1, r = sh.classList.contains('land') ? 1.4142 : 0.7071;
+    sh.style.width = Math.min(innerWidth * 0.94 / z, innerHeight * 0.94 / z * r) + 'px';
+  } else sh.style.width = '';
+  pcFitFrame();
+}
+// El iframe tiene el tamaño real de la hoja (A4 a 96 ppp) y se escala para llenar el recuadro
+function pcFitFrame() {
+  const sh = document.getElementById('pcSheet'), fr = document.getElementById('pcFrame');
+  if (!sh || !fr) return;
+  const cw = sh.clientWidth, ch = sh.clientHeight; if (cw < 10) return;
+  const W = sh.classList.contains('land') ? 1123 : 794, k = cw / W;
+  fr.style.width = W + 'px'; fr.style.height = (ch / k) + 'px'; fr.style.transform = 'scale(' + k + ')';
+}
+let pcPrevTimer = null;
+function pcPreviewSoon() { clearTimeout(pcPrevTimer); pcPrevTimer = setTimeout(() => { if (pc) pcRenderPreview(); }, 140); }
 
 // ── Pie: resumen de lo que se va a generar ──
 function pcRenderSummary() {
@@ -3740,10 +3755,15 @@ function pcRun(kind) {
 
 // Delegación de eventos del modal (se engancha una vez al arrancar la app)
 function pcInit() {
+  window.addEventListener('resize', () => { if (pc && document.getElementById('ovlPrint').classList.contains('open')) { if (document.getElementById('pcSheet').classList.contains('zoom')) pcToggleZoom(true); else pcFitFrame(); } });
+  document.getElementById('pcSheet').addEventListener('click', e => { if (!e.currentTarget.classList.contains('zoom') && e.target.id !== 'pcZoomX') pcToggleZoom(true); });
+  document.getElementById('pcZoomX').addEventListener('click', e => { e.stopPropagation(); pcToggleZoom(false); });
+  // Con la hoja ampliada, Esc solo la reduce (no cierra el modal)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('pcSheet').classList.contains('zoom')) { e.stopPropagation(); e.preventDefault(); pcToggleZoom(false); } }, true);
   document.getElementById('pcList').addEventListener('change', e => {
     const id = e.target.dataset.id; if (!pc || !id) return;
     e.target.checked ? pc.sel.add(id) : pc.sel.delete(id);
-    pcUpdateCount(); pcRenderSummary();
+    pcUpdateCount(); pcRenderSummary(); pcPreviewSoon();
   });
   document.getElementById('pcChips').addEventListener('click', e => {
     const k = e.target.dataset.chip; if (!pc || !k) return;
@@ -3771,7 +3791,8 @@ function buildBonusPrintPage(b, fecha, o) {
   const movs = [...(b.movimientos||[])].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
   return `<div class="page-header"><div class="logo"><h1>RECAMBIOS IBIZA</h1><p>Extracto de Bonus de Fidelización</p></div><div class="doc-meta"><div class="doc-type">Extracto Bonus</div><div class="doc-date">${fecha}</div></div></div><div class="cliente-band"><div><div class="cli-label">Cliente</div><div class="cli-nombre">${b.nombre}</div></div></div><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Notas</th><th style="text-align:right">Importe</th></tr></thead><tbody>${movs.map(m=>{const neg=m.tipo==='CANJEADO';return`<tr><td>${fmtFecha(m.fecha)}</td><td>${m.tipo}</td><td>${m.referencia||'—'}</td><td>${m.notas||''}</td><td style="text-align:right;font-weight:600;color:${neg?'#1d4ed8':'#b45309'}">${neg?'−':'+'} ${eur(m.importe)}</td></tr>`;}).join('')}<tr class="total-row"><td colspan="4"><strong>SALDO ACTUAL</strong></td><td style="text-align:right;color:${saldo>=0?'#15803d':'#dc2626'}">${eur(saldo)}</td></tr></tbody></table>${o.firmas?'<div class="footer"><div class="firma-box">Firma cliente</div><div class="firma-box">Firma Recambios Ibiza</div></div>':''}`;
 }
-function printClients(tipo, lista, o) {
+function printClients(tipo, lista, o) { pcOpenDoc(buildClientsDocHtml(tipo, lista, o)); }
+function buildClientsDocHtml(tipo, lista, o) {
   const sorted = [...lista].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const SEP = '<div style="page-break-after:always"></div>', fecha = pcFecha();
   const titulo = `${PC_NOMBRES[tipo]} — ${sorted.length} cliente${sorted.length!==1?'s':''}`;
@@ -3779,7 +3800,7 @@ function printClients(tipo, lista, o) {
   if (tipo==='puntos') { css = getPuntosPrintCSS(); pages = sorted.map(p => buildPuntosPrintPage(p, o)).join(SEP); }
   else if (tipo==='rapel') { css = PRINT_BASE_CSS; pages = sorted.map(r => buildRapelPrintPage(r, fecha, o)).join(SEP); }
   else { css = PRINT_BASE_CSS; pages = sorted.map(b => buildBonusPrintPage(b, fecha, o)).join(SEP); }
-  pcOpenDoc(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${titulo}</title><style>*{box-sizing:border-box}${css}</style></head><body>${pages}</body></html>`);
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${titulo}</title><style>*{box-sizing:border-box}${css}</style></head><body>${pages}</body></html>`;
 }
 
 // ── Resumen de Puntos (1 página): ganados por categoría y canjeados, del mes elegido y acumulado del año ──
@@ -3818,6 +3839,10 @@ function resumenPuntosAgg(desde, hasta) {
 }
 function printResumenPuntos() {
   if (!db.puntos.length) { alert('No hay clientes'); return; }
+  pcOpenDoc(buildResumenPuntosHtml());
+}
+function buildResumenPuntosHtml() {
+  if (!db.puntos.length) return '';
   let ym = (document.getElementById('resumenMes')||{}).value;
   if (!/^\d{4}-\d{2}$/.test(ym||'')) ym = defaultResumenMes();
   const [yStr, mStr] = ym.split('-'); const mes = parseInt(mStr);
@@ -3889,7 +3914,7 @@ tr.tot.g td{background:#fff3d6;color:#b45309;border-top:2px solid #002D5A}tr.tot
     <div class="blk"><div class="blk-t">Desglose por categoría <span>puntos ganados</span></div>${tabla}</div>
     <div class="ft"><div>Cifras netas: ya descuentan los abonos y devoluciones de cada mes.<br>Los puntos canjeados no se registran por categoría, por eso solo se muestra su total.</div><div style="white-space:nowrap"><strong>Saldo total pendiente de canje (todos los clientes): ${n(saldoTotal)} pts</strong></div></div>
   </body></html>`;
-  pcOpenDoc(html);
+  return html;
 }
 
 // ── Entradas / salidas por mes (usado por el cuadro general y por el Excel) ──
@@ -3906,7 +3931,8 @@ function pcMonthSums(movs, year) {
 }
 
 // ── Cuadro general: todos los clientes en una sola tabla apaisada, mes a mes ──
-function printCuadroPuntos(lista, c) {
+function printCuadroPuntos(lista, c) { pcOpenDoc(buildCuadroPuntosHtml(lista, c)); }
+function buildCuadroPuntosHtml(lista, c) {
   const n = v => Math.round(v).toLocaleString('es-ES'), meses = Array.from({length:12}, (_,i)=>i+1);
   const amb = c.datos==='ambos', sum = a => a.slice(1).reduce((s,v)=>s+v,0);
   let rows = [...lista].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))
@@ -3953,7 +3979,7 @@ thead{display:table-header-group}
     <table class="cq">${cols}${head}${body}${foot}</table>
     <div class="ft">Entradas: puntos ganados de cada mes, ya descontados los abonos y devoluciones. Salidas: puntos canjeados. El saldo actual es el total acumulado de todos los años e incluye los ajustes manuales, por eso puede no coincidir con la suma de las columnas.</div>
   </body></html>`;
-  pcOpenDoc(html);
+  return html;
 }
 
 // ── Excel de Puntos: resumen por cliente + movimientos (filtrables) + hoja mensual opcional ──
@@ -4076,7 +4102,7 @@ function printClientPuntos() {
 }
 
 function getPuntosPrintCSS(){return`body{font-family:Arial,sans-serif;margin:0;padding:24px 32px;color:#000;font-size:12px}.page-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:12px;margin-bottom:18px}.logo h1{font-size:20px;font-weight:900;margin:0;color:#E20613;letter-spacing:.5px}.logo p{font-size:10px;color:#777;margin:3px 0 0;letter-spacing:.5px}.doc-meta{text-align:right}.doc-meta .doc-type{font-size:13px;font-weight:700;color:#002D5A;text-transform:uppercase;letter-spacing:1px}.doc-meta .doc-date{font-size:10px;color:#888;margin-top:3px}.cliente-band{background:linear-gradient(135deg,#002D5A 0%,#004080 100%);color:#fff;border-radius:8px;padding:14px 20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.cliente-band .cli-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;margin-bottom:3px}.cliente-band .cli-nombre{font-size:18px;font-weight:900;letter-spacing:.5px}.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.stat-card{border-radius:8px;padding:14px 16px;text-align:center}.stat-card.ganado{background:#fff8ec;border:1.5px solid #f59e0b}.stat-card.canjeado{background:#eff6ff;border:1.5px solid #3b82f6}.stat-card.saldo{background:#f0fdf4;border:1.5px solid #22c55e}.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:6px}.stat-card.ganado .stat-label{color:#b45309}.stat-card.canjeado .stat-label{color:#1d4ed8}.stat-card.saldo .stat-label{color:#15803d}.stat-val{font-size:22px;font-weight:900}.stat-card.ganado .stat-val{color:#b45309}.stat-card.canjeado .stat-val{color:#1d4ed8}.stat-card.saldo .stat-val{color:#15803d}.stat-sub{font-size:9px;color:#888;margin-top:2px}.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#002D5A;border-bottom:2px solid #002D5A;padding-bottom:5px;margin-bottom:10px}table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}.mov-table th{background:#002D5A;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.mov-table td{padding:7px 10px;border-bottom:1px solid #eee}.mov-table tr:last-child td{border-bottom:2px solid #002D5A}.mov-table .total-row td{background:#f0f4f8;font-weight:700;font-size:12px}.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.badge-ganado{background:#fff3cd;color:#b45309;border:1px solid #f59e0b}.badge-canjeado{background:#dbeafe;color:#1d4ed8;border:1px solid #3b82f6}.footer{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:50px}.firma-box{border-top:1px solid #aaa;padding-top:5px;font-size:10px;color:#888;text-align:center}.sal-table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:20px}.sal-table th{background:#1d4ed8;color:#fff;padding:6px 8px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.8px}.sal-table td{padding:5px 8px;border-bottom:1px solid #eee}.sal-table tr.mh td{background:#eff6ff;color:#1d4ed8;font-weight:800;border-bottom:1px solid #bfdbfe}tr{page-break-inside:avoid}thead{display:table-header-group}.pg-avoid{page-break-inside:avoid}@media print{body{padding:15px 20px}@page{size:A4;margin:15mm}}`;}
-function printDoc(html){const w=window.open('','_blank','width=800,height=600');w.document.write(html);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+function printDoc(html){pcOpenDoc(html);}
 function printHeader(cliente,titulo,subtitulo){return`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${titulo}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:32px;color:#000}.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #E20613;padding-bottom:16px;margin-bottom:24px}.logo-area h1{font-size:22px;font-weight:900;margin:0;color:#E20613}.logo-area p{font-size:11px;color:#666;margin:2px 0}.doc-info{text-align:right;font-size:12px;color:#444}.doc-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#002D5A}.cliente-box{background:#f4f4f4;border:1px solid #ddd;border-radius:6px;padding:12px 16px;margin-bottom:20px}.cliente-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#666;margin-bottom:4px}.cliente-nombre{font-size:16px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}th{background:#002D5A;color:#fff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase}td{padding:8px 12px;border-bottom:1px solid #eee}tr:last-child td{border-bottom:2px solid #002D5A}.total-row td{font-weight:700;font-size:13px;background:#f9f9f9}.footer{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:40px}.firma-box{border-top:1px solid #000;padding-top:6px;font-size:11px;color:#666;text-align:center}@media print{body{padding:20px}}</style></head><body><div class="header"><div class="logo-area"><h1>RECAMBIOS IBIZA</h1><p>${subtitulo}</p></div><div class="doc-info"><div>${titulo}</div><div style="font-size:11px;color:#888">${new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})}</div></div></div><div class="cliente-box"><div class="cliente-label">Cliente</div><div class="cliente-nombre">${cliente}</div></div>`;}
 
 function buildMonthlyPtsTable(movimientos, year, maxMes) {
