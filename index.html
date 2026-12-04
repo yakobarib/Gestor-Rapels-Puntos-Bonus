@@ -197,16 +197,17 @@
   .pc-col+.pc-col{border-left:1px solid var(--border)}
   .pc-sec-t{font-family:var(--font-ui);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--text);margin:2px 0 12px;padding-left:10px;border-left:3px solid var(--accent);line-height:1.2}
   #pcOptsBody .pc-sec-t{margin-top:10px}
+  .pc-modes-grid + .pc-tgs{margin-top:18px}
+  #pcOptsBody .pc-note{margin-top:18px}
   .pc-clients .pc-sec-t{margin-bottom:4px}
   .pc-clients{overflow:hidden;transition:opacity .2s}
   .pc-clients.off{opacity:.35;pointer-events:none}
   .pc-clients .search-input{flex:none;width:100%;min-width:0}
   .pc-chips{display:flex;flex-direction:column;align-items:center;gap:6px}
   .pc-chips-row{display:flex;justify-content:center;gap:6px}
-  .pc-chip{padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-family:var(--font-ui);font-size:11px;font-weight:600;cursor:pointer;color:var(--text-dim);transition:all .15s}
+  .pc-chip{width:92px;text-align:center;padding:5px 0;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-family:var(--font-ui);font-size:11px;font-weight:600;cursor:pointer;color:var(--text-dim);transition:all .15s}
   .pc-chip:hover{border-color:var(--text-faint)}
   .pc-chip.on{background:var(--accent-dim);color:var(--accent);border-color:var(--accent)}
-  .pc-bulk{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:11px}
   .pc-link{background:none;border:none;color:var(--blue);font-family:var(--font-ui);font-size:11px;font-weight:700;cursor:pointer;padding:0}
   .pc-link:hover{text-decoration:underline}
   .pc-list{flex:1;min-height:80px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
@@ -249,7 +250,7 @@
   .pc-note{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);line-height:1.55;padding:10px 12px;border:1px dashed var(--border);border-radius:10px}
   .pc-prev{overflow:hidden}
   .pc-prev-box{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;overflow:hidden}
-  .pc-sheet{position:relative;background:#fff;border:1px solid #cfd4dc;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.28);width:100%;aspect-ratio:210/297;overflow:hidden;flex-shrink:0;transition:aspect-ratio .2s}
+  .pc-sheet{position:relative;background:#fff;border:1px solid #cfd4dc;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.28);width:100%;aspect-ratio:210/297;overflow:hidden;flex-shrink:0}
   .pc-sheet.land{aspect-ratio:297/210}
   .pc-sheet iframe{position:absolute;top:0;left:0;border:0;background:#fff;transform-origin:0 0}
   .pc-sheet{cursor:zoom-in}
@@ -1091,6 +1092,17 @@
       <div class="help-ver">
         <div class="help-ver-item">
           <div class="help-ver-head">
+            <span class="help-ver-num">v4.43</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Centro de impresión: se quitan "Marcar" y "Desmarcar". Quedan los filtros <strong>Todos</strong>, <strong>Saldo +</strong>, <strong>Saldo −</strong> y <strong>Saldo 0</strong>, todos del mismo ancho; al pulsar uno quedan marcados justo los clientes de ese filtro</li>
+            <li>Más separación entre las tarjetas de "Cuadro mes a mes" y las opciones y la nota de debajo</li>
+            <li>Corregida la vista previa del "Resumen del mes" (y de cualquier documento al cambiar entre vertical y apaisado): salía cortada a media hoja y solo se veía la primera categoría</li>
+          </ul>
+        </div>
+        <div class="help-ver-item">
+          <div class="help-ver-head">
             <span class="help-ver-num">v4.42</span>
             <span class="help-ver-date">Diciembre 2026</span>
           </div>
@@ -1803,7 +1815,6 @@
         <div class="pc-sec-t">1 · Clientes</div>
         <input class="search-input" id="pcSearch" placeholder="Buscar cliente..." oninput="pcRenderClients()" autocomplete="off">
         <div class="pc-chips" id="pcChips"></div>
-        <div class="pc-bulk"><button class="pc-link" id="pcMarcar" type="button" onclick="pcSelectVisible(true)">Marcar todos</button><button class="pc-link" id="pcDesmarcar" type="button" onclick="pcSelectVisible(false)">Desmarcar todos</button></div>
         <div class="pc-list" id="pcList"></div>
         <div class="pc-count" id="pcCount"></div>
       </section>
@@ -2415,7 +2426,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.42';
+const APP_VERSION = 'v4.43';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3575,10 +3586,8 @@ const PC_MODES = {
   cuadro:{ico:'📊', t:'Cuadro mes a mes', s:'Todos los clientes en una tabla: entradas y salidas de cada mes'},
   resumen:{ico:'📋', t:'Resumen del mes', s:'1 página con los totales del mes y del año'}
 };
-// Filtros en dos filas: [Todos · Ninguno] y [Saldo + · Saldo − · Saldo 0]. 'none' no es un filtro: vacía la selección.
-// PC_BULK: cómo se llama cada filtro dentro de los botones "Marcar …" / "Desmarcar …".
-const PC_CHIPS = [[['all','Todos'],['none','Ninguno']], [['saldo','Saldo +'],['neg','Saldo −'],['cero','Saldo 0']]];
-const PC_BULK = {all:'todos', saldo:'con saldo', neg:'saldo −', cero:'saldo 0'};
+// Filtros en dos filas: [Todos] y [Saldo + · Saldo − · Saldo 0]. Al pulsar uno, quedan marcados exactamente los clientes de ese filtro.
+const PC_CHIPS = [[['all','Todos']], [['saldo','Saldo +'],['neg','Saldo −'],['cero','Saldo 0']]];
 let pc = null; // estado del Centro de impresión abierto
 
 const pcEsc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3645,18 +3654,12 @@ function pcRenderClients() {
     return `<label class="pc-row"><input type="checkbox" data-id="${c.id}"${pc.sel.has(c.id)?' checked':''}><span class="pc-nm">${pcEsc(c.nombre)}</span><span class="pc-sd${m.neg?' neg':''}">${m.txt}</span></label>`;
   }).join('') : '<div class="pc-empty">Ningún cliente coincide</div>';
   pcUpdateCount();
-  const f = PC_BULK[pc.filtro] || PC_BULK.all;
-  document.getElementById('pcMarcar').textContent = `Marcar ${f}`;
-  document.getElementById('pcDesmarcar').textContent = `Desmarcar ${f}`;
 }
-// "Ninguno": deja la selección vacía (sea cual sea el filtro) y vuelve a mostrar todos los clientes
-function pcSelectNone() {
-  pc.sel.clear(); pc.filtro = 'all';
+// Pulsar un filtro marca justo los clientes que cumplen ese filtro (y desmarca el resto)
+function pcApplyFilter(k) {
+  pc.filtro = k;
+  pc.sel = new Set(pcLista(pc.tipo).filter(c => k==='all' || !!pcMeta(pc.tipo,c)[k]).map(c => c.id));
   pcRenderChips(); pcRenderClients(); pcRenderSummary(); pcPreviewSoon();
-}
-function pcSelectVisible(on) {
-  pcVisible().forEach(c => on ? pc.sel.add(c.id) : pc.sel.delete(c.id));
-  pcRenderClients(); pcRenderSummary(); pcPreviewSoon();
 }
 function pcUpdateCount() {
   const total = pcLista(pc.tipo).length;
@@ -3765,8 +3768,8 @@ function pcFitFrame() {
     const r = sh.classList.contains('land') ? 297/210 : 210/297;
     sh.style.width = Math.floor(Math.min(box.clientWidth, box.clientHeight * r)) + 'px';
   }
-  const cw = sh.clientWidth, ch = sh.clientHeight; if (cw < 10) return;
-  const W = sh.classList.contains('land') ? 1123 : 794, k = cw / W;
+  const cw = sh.clientWidth; if (cw < 10) return;
+  const land = sh.classList.contains('land'), W = land ? 1123 : 794, k = cw / W, ch = cw * (land ? 210/297 : 297/210);
   fr.style.width = W + 'px'; fr.style.height = (ch / k) + 'px'; fr.style.transform = 'scale(' + k + ')';
 }
 let pcPrevTimer = null;
@@ -3826,8 +3829,7 @@ function pcInit() {
   });
   document.getElementById('pcChips').addEventListener('click', e => {
     const k = e.target.dataset.chip; if (!pc || !k) return;
-    if (k==='none') { pcSelectNone(); return; }
-    pc.filtro = k; pcRenderChips(); pcRenderClients();
+    pcApplyFilter(k);
   });
   document.getElementById('pcModes').addEventListener('change', e => { if (pc && e.target.name==='pcMode') pcSetMode(e.target.value); });
   document.getElementById('pcOptsBody').addEventListener('change', e => {
