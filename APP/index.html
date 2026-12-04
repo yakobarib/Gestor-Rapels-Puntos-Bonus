@@ -203,9 +203,9 @@
   .pc-clients{overflow:hidden;transition:opacity .2s}
   .pc-clients.off{opacity:.35;pointer-events:none}
   .pc-clients .search-input{flex:none;width:100%;min-width:0}
-  .pc-chips{display:flex;flex-direction:column;align-items:center;gap:6px}
-  .pc-chips-row{display:flex;justify-content:center;gap:6px}
-  .pc-chip{width:92px;text-align:center;padding:5px 0;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-family:var(--font-ui);font-size:11px;font-weight:600;cursor:pointer;color:var(--text-dim);transition:all .15s}
+  .pc-chips{display:flex;flex-direction:column;gap:8px}
+  .pc-chips-row{display:grid;gap:8px}
+  .pc-chip{width:100%;text-align:center;padding:6px 0;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-family:var(--font-ui);font-size:11px;font-weight:600;cursor:pointer;color:var(--text-dim);transition:all .15s}
   .pc-chip:hover{border-color:var(--text-faint)}
   .pc-chip.on{background:var(--accent-dim);color:var(--accent);border-color:var(--accent)}
   .pc-link{background:none;border:none;color:var(--blue);font-family:var(--font-ui);font-size:11px;font-weight:700;cursor:pointer;padding:0}
@@ -1090,6 +1090,15 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.44</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Centro de impresión: vuelve <strong>Ninguno</strong> junto a <strong>Todos</strong> (pulsar Todos marca a todos los clientes, Ninguno los desmarca). Los filtros ocupan todo el ancho de la columna: dos botones arriba y los tres de saldo (+, − y 0) repartidos debajo</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.43</span>
@@ -2426,7 +2435,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.43';
+const APP_VERSION = 'v4.44';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3586,8 +3595,9 @@ const PC_MODES = {
   cuadro:{ico:'📊', t:'Cuadro mes a mes', s:'Todos los clientes en una tabla: entradas y salidas de cada mes'},
   resumen:{ico:'📋', t:'Resumen del mes', s:'1 página con los totales del mes y del año'}
 };
-// Filtros en dos filas: [Todos] y [Saldo + · Saldo − · Saldo 0]. Al pulsar uno, quedan marcados exactamente los clientes de ese filtro.
-const PC_CHIPS = [[['all','Todos']], [['saldo','Saldo +'],['neg','Saldo −'],['cero','Saldo 0']]];
+// Filtros en dos filas que ocupan todo el ancho: [Todos · Ninguno] y [Saldo + · Saldo − · Saldo 0]. Al pulsar uno, quedan marcados exactamente
+// los clientes de ese filtro (Todos = todos, Ninguno = ninguno; en ambos casos la lista muestra a todos).
+const PC_CHIPS = [[['all','Todos'],['none','Ninguno']], [['saldo','Saldo +'],['neg','Saldo −'],['cero','Saldo 0']]];
 let pc = null; // estado del Centro de impresión abierto
 
 const pcEsc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3638,11 +3648,11 @@ function pcRenderAll() {
 function pcVisible() {
   return [...pcLista(pc.tipo)].filter(c => {
     if (pc.q && !pcNorm(c.nombre).includes(pc.q)) return false;
-    return pc.filtro==='all' || !!pcMeta(pc.tipo,c)[pc.filtro];
+    return pc.filtro==='all' || pc.filtro==='none' || !!pcMeta(pc.tipo,c)[pc.filtro];
   }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
 }
 function pcRenderChips() {
-  document.getElementById('pcChips').innerHTML = PC_CHIPS.map(fila => `<div class="pc-chips-row">${fila.map(([k,l]) =>
+  document.getElementById('pcChips').innerHTML = PC_CHIPS.map(fila => `<div class="pc-chips-row" style="grid-template-columns:repeat(${fila.length},1fr)">${fila.map(([k,l]) =>
     `<button type="button" class="pc-chip${pc.filtro===k?' on':''}" data-chip="${k}">${l}</button>`).join('')}</div>`).join('');
 }
 function pcRenderClients() {
@@ -3658,7 +3668,7 @@ function pcRenderClients() {
 // Pulsar un filtro marca justo los clientes que cumplen ese filtro (y desmarca el resto)
 function pcApplyFilter(k) {
   pc.filtro = k;
-  pc.sel = new Set(pcLista(pc.tipo).filter(c => k==='all' || !!pcMeta(pc.tipo,c)[k]).map(c => c.id));
+  pc.sel = new Set(k==='none' ? [] : pcLista(pc.tipo).filter(c => k==='all' || !!pcMeta(pc.tipo,c)[k]).map(c => c.id));
   pcRenderChips(); pcRenderClients(); pcRenderSummary(); pcPreviewSoon();
 }
 function pcUpdateCount() {
