@@ -639,11 +639,11 @@
       <div class="kpis" id="kpisRapel"></div>
     </div>
     <div class="kpi-section">
-      <div class="kpi-section-label">Puntos de Fidelización</div>
+      <div class="kpi-section-label">Puntos Millennium</div>
       <div class="kpis" id="kpisPuntos"></div>
     </div>
     <div class="kpi-section">
-      <div class="kpi-section-label">Bonus de Fidelización</div>
+      <div class="kpi-section-label">Puntos Bonus</div>
       <div class="kpis" id="kpisBonus"></div>
     </div>
   </div>
@@ -1092,6 +1092,15 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.49</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>En el Dashboard, los títulos de las secciones pasan a llamarse <strong>Puntos Millennium</strong> y <strong>Puntos Bonus</strong></li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.48</span>
@@ -2481,7 +2490,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.48';
+const APP_VERSION = 'v4.49';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
