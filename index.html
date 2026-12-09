@@ -286,6 +286,13 @@
   .fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .fgr{display:flex;flex-direction:column;gap:6px}
   .fgr.full{grid-column:1/-1}
+  .qa-line{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .qa-line .qa-l-pts{width:120px;flex:none}
+  .qa-line .qa-l-desc{flex:1;min-width:0}
+  .qa-l-del{flex:none;width:34px;height:38px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);font-size:16px;line-height:1;cursor:pointer}
+  .qa-l-del:hover{border-color:var(--neg);color:var(--neg)}
+  .qa-lines-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
+  .qa-lines-total{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text)}
   label{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-dim)}
   input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--font-mono);font-size:13px;color:var(--text);outline:none;transition:border-color .15s;width:100%}
   input:focus,select:focus,textarea:focus{border-color:var(--accent)}
@@ -949,7 +956,7 @@
         <h3>Puntos de Fidelización</h3>
         <ul>
           <li><strong>Añadir Puntos (verde)</strong> — abre la calculadora mensual de puntos por categoría.</li>
-          <li><strong>Venta con Puntos (rojo)</strong> — registra el canje de puntos por producto del catálogo.</li>
+          <li><strong>Venta con Puntos (rojo)</strong> — registra el canje de puntos por producto del catálogo. Se indica el nº de albarán y, si el albarán lleva varios productos con cargo a puntos, se añaden con «Añadir otro producto» (puntos y descripción de cada uno); cada producto se guarda como un canje propio.</li>
           <li>1 punto equivale a 1 €.</li>
         </ul>
       </div>
@@ -1092,6 +1099,16 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.50</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>Venta con Puntos con varios productos en un mismo albarán</strong>: se indica el nº de albarán una vez y se añaden tantos productos como hagan falta, cada uno con sus puntos y su descripción (botón «Añadir otro producto»; muestra el total)</li>
+            <li>Cada producto queda registrado como un canje independiente con el mismo albarán y fecha, así que se ve, se edita y se imprime por separado en el extracto del cliente</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.49</span>
@@ -2240,19 +2257,23 @@
         </div>
       </div>
       <!-- Entrada directa (CANJEADO) -->
-      <div class="fgr" id="qaPtsRow" style="display:none">
-        <label>Puntos</label>
-        <input id="qaPts" type="number" min="1" step="1" placeholder="0">
-      </div>
       <div class="fgr full" id="qaRefRow" style="display:none">
-        <label>Referencia / Mes</label>
+        <label id="qaRefLabel">Referencia / Mes</label>
         <input id="qaRef" placeholder="Ej: Junio 2026">
+      </div>
+      <div class="fgr full" id="qaPtsRow" style="display:none">
+        <label>Productos del albarán · puntos y descripción</label>
+        <div id="qaLines"></div>
+        <div class="qa-lines-foot">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="qaAddLine()">＋ Añadir otro producto</button>
+          <span class="qa-lines-total" id="qaLinesTotal"></span>
+        </div>
       </div>
       <div class="fgr">
         <label>Fecha</label>
         <input id="qaFec" type="date">
       </div>
-      <div class="fgr">
+      <div class="fgr" id="qaNotRow">
         <label>Notas</label>
         <input id="qaNot" placeholder="Descripción...">
       </div>
@@ -2490,7 +2511,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.49';
+const APP_VERSION = 'v4.50';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3337,8 +3358,13 @@ function openQuickAction(tipo, subtipo) {
   show('qaBonusAlbRow', isBonus && isGanado);
   show('qaConceptoRow', isBonus && !isGanado);
   show('qaCalcSection', !isRapel && !isBonus && isGanado);
-  show('qaPtsRow', !isRapel && !isBonus && !isGanado);
+  const isCanjePts=!isRapel && !isBonus && !isGanado;
+  show('qaPtsRow', isCanjePts);
+  show('qaNotRow', !isCanjePts); // en la venta con puntos la descripción va en cada producto
   show('qaRefRow', !isRapel && !isBonus);
+  document.getElementById('qaRefLabel').textContent=isCanjePts?'Nº Albarán':'Referencia / Mes';
+  document.getElementById('qaRef').placeholder=isCanjePts?'Ej: 041589':'Ej: Junio 2026';
+  if(isCanjePts){document.getElementById('qaLines').innerHTML='';qaAddLine(true);}
   if(!isRapel && !isBonus && isGanado){['qaNeum1','qaNeum2','qaCarr','qaPast','qaAlt','qaExtra'].forEach(id=>{document.getElementById(id).value='';});calcPoints();}
 
   const list=isRapel?db.rapels:isBonus?db.bonus:db.puntos;
@@ -3351,7 +3377,6 @@ function openQuickAction(tipo, subtipo) {
   document.getElementById('qaNewNombre').value='';
   document.getElementById('qaAlb').value='';
   document.getElementById('qaImp').value='';
-  document.getElementById('qaPts').value='';
   document.getElementById('qaRef').value='';
   document.getElementById('qaBonusAlb').value='';
   document.getElementById('qaConcepto').value='';
@@ -3366,6 +3391,24 @@ function openQuickAction(tipo, subtipo) {
 
   document.getElementById('ovlQuick').classList.add('open');
   setTimeout(()=>sel.focus(),100);
+}
+
+// Venta con Puntos: un albarán puede llevar varios productos, cada uno con sus puntos y su descripción.
+// Cada línea se guarda como un movimiento CANJEADO propio, todos con el mismo albarán (referencia) y fecha.
+function qaAddLine(sinFoco) {
+  const row=document.createElement('div');
+  row.className='qa-line';
+  row.innerHTML='<input class="qa-l-pts" type="number" min="1" step="1" placeholder="Puntos" oninput="qaLinesRefresh()"><input class="qa-l-desc" placeholder="Descripción del producto..." autocomplete="off"><button type="button" class="qa-l-del" title="Quitar este producto" onclick="qaDelLine(this)">×</button>';
+  document.getElementById('qaLines').appendChild(row);
+  qaLinesRefresh();
+  if(sinFoco!==true) row.querySelector('.qa-l-pts').focus();
+}
+function qaDelLine(btn) { btn.closest('.qa-line').remove(); qaLinesRefresh(); }
+function qaLinesRefresh() {
+  const rows=[...document.querySelectorAll('#qaLines .qa-line')];
+  rows.forEach(r=>{r.querySelector('.qa-l-del').style.visibility=rows.length>1?'visible':'hidden';});
+  const tot=rows.reduce((a,r)=>a+(parseInt(r.querySelector('.qa-l-pts').value)||0),0);
+  document.getElementById('qaLinesTotal').textContent=rows.length>1?`Total: ${pts(tot)} · ${rows.length} productos`:'';
 }
 
 function onQaClienteChange() {
@@ -3508,15 +3551,32 @@ async function saveQuickAction() {
     if(b) b.movimientos.push(data[0]);
   } else {
     let puntos, referencia=document.getElementById('qaRef').value.trim(), notasFinal=notas;
+    if(subtipo==='CANJEADO'){
+      // Una fila vacía se ignora; una con descripción pero sin puntos (o puntos inválidos) es un error
+      const lineas=[];
+      for(const l of document.querySelectorAll('#qaLines .qa-line')){
+        const raw=l.querySelector('.qa-l-pts').value.trim(), desc=l.querySelector('.qa-l-desc').value.trim();
+        if(!raw && !desc) continue;
+        const p=parseInt(raw);
+        if(isNaN(p)||p<=0){alert('Cada producto necesita un número de puntos válido (mayor que 0)');return;}
+        lineas.push({puntos:p,desc});
+      }
+      if(!lineas.length){alert('Introduce al menos un producto con sus puntos');return;}
+      const filas=lineas.map(l=>({cliente_id:clienteId,tipo:'CANJEADO',puntos:l.puntos,referencia,fecha,notas:`GESTIONA: ${currentUserName()}`+(l.desc?` · ${l.desc}`:'')}));
+      const{data,error}=await sb.from('movimientos_puntos').insert(filas).select();
+      if(error){alert('Error: '+error.message);setError();return;}
+      const p=db.puntos.find(x=>x.id===clienteId);
+      if(p) data.forEach(d=>p.movimientos.push(d));
+      setSynced();
+      closeOverlay('ovlQuick');
+      renderAll();
+      return;
+    }
     if(subtipo==='GANADO'){
       puntos=getCalcTotal();
       if(puntos===0){alert('Introduce al menos un valor en la calculadora');return;}
       if(!notasFinal) notasFinal=buildCalcNotas();
       notasFinal=`INTROD. POR: ${currentUserName()}`+(notasFinal?` · ${notasFinal}`:'');
-    } else {
-      puntos=parseInt(document.getElementById('qaPts').value);
-      if(isNaN(puntos)||puntos<=0){alert('Introduce un número de puntos válido');return;}
-      notasFinal=`GESTIONA: ${currentUserName()}`+(notas?` · ${notas}`:'');
     }
     const{data,error}=await sb.from('movimientos_puntos').insert({cliente_id:clienteId,tipo:subtipo,puntos,referencia,fecha,notas:notasFinal}).select();
     if(error){alert('Error: '+error.message);setError();return;}

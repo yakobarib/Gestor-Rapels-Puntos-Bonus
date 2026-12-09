@@ -148,6 +148,11 @@ Las páginas de impresión incluyen "galletas" (stat cards) de resumen al inicio
 - **Los CANJEADOS no tienen categoría** (solo `puntos`, `referencia` y `notas` libres), por eso el resumen solo muestra su total, no desglose por categoría — limitación de los datos, no un olvido. Si algún día se quiere ese desglose habría que capturar la categoría al registrar el canje.
 - El pie del resumen incluye el saldo total pendiente de canje (suma de `pStats(c).saldo` de todos los clientes).
 
+## Venta con Puntos — varios productos por albarán (v4.50)
+- `openQuickAction('puntos','CANJEADO')` muestra "Nº Albarán" (`#qaRef`, se guarda en `referencia`) y un bloque `#qaLines` de líneas (`.qa-line`: puntos `.qa-l-pts` + descripción `.qa-l-desc`) con "＋ Añadir otro producto" (`qaAddLine()`, `qaDelLine()`, `qaLinesRefresh()` → total y botón quitar). La casilla global Notas (`#qaNotRow`) se oculta en este modo: la descripción va por línea.
+- `saveQuickAction()` inserta **un movimiento CANJEADO por línea** (un solo `insert([...])`, atómico) con la misma `referencia` y `fecha`; notas `GESTIONA: <usuario> · <descripción>`. Se eligió así (y no un movimiento único con suma) para que el saldo, el listado, la edición, el borrado y la impresión sigan funcionando sin cambios; consecuencia: el "nº de canjes" de las salidas mensuales cuenta productos, no albaranes. Filas totalmente vacías se ignoran; descripción sin puntos o puntos ≤0 → aviso. El albarán sigue siendo opcional (sin él el extracto pone "REFERENCIA DESCONOCIDA").
+- Bonus CANJEADO y Rapel no cambian (siguen con su propio formulario de una línea).
+
 ## Tabla de clientes unificada (Rapel · Puntos · Bonus)
 - Rapel, Puntos y Bonus comparten una única tabla `clientes` — el mismo negocio real es **una sola fila**, con un único `nombre`, en vez de tres registros independientes (como era antes de esta migración).
 - Pertenencia a cada panel: columnas `en_rapel`/`en_puntos`/`en_bonus` (booleanas), no la presencia de movimientos — así un cliente de alta con 0€/0 puntos y sin movimientos sigue apareciendo en su panel.
