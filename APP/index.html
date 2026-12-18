@@ -55,7 +55,7 @@
   .logo-sub{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:-2px;white-space:nowrap}
   .app-version-badge{font-family:var(--font-mono);font-size:10px;color:var(--text-faint);border:1px solid var(--border);border-radius:6px;padding:2px 7px;margin-left:4px}
   .header-right{display:flex;align-items:center;gap:10px}
-  .save-badge{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 12px;transition:all .3s;box-shadow:var(--shadow-float)}
+  .save-badge{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0 12px;height:36px;display:inline-flex;align-items:center;box-sizing:border-box;transition:all .3s;box-shadow:var(--shadow-float)}
   .save-badge.saved{color:var(--green);border-color:rgba(76,175,125,.4);background:rgba(76,175,125,.07)}
   .save-badge.err{color:var(--accent);border-color:rgba(226,6,19,.3)}
   .icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-dim);transition:all .2s;box-shadow:var(--shadow-float)}
@@ -475,7 +475,7 @@
     .nav-item .nav-badge{display:none}
     .sidebar-footer{display:none}
     .app-header{padding:0 10px;height:auto;min-height:48px;flex-wrap:wrap;gap:6px}
-    .save-badge{font-size:9px;padding:3px 7px}
+    .save-badge{font-size:9px;padding:0 7px;height:32px}
     .header-right{gap:4px;flex-wrap:wrap}
     .icon-btn{width:32px;height:32px;font-size:11px;padding:0 7px}
     /* Tab padding reducido */
@@ -1099,6 +1099,16 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.51</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Dashboard en modo claro: las cifras de <strong>Total Rapel</strong>, <strong>Puntos Ganados</strong> y <strong>Bonus Ganado</strong> se veían en blanco sobre fondo blanco; ahora usan el color de texto del tema</li>
+            <li>El indicador <strong>Sincronizado</strong> de la cabecera tiene la misma altura que los botones (Cierre Año, Ayuda...)</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.50</span>
@@ -2511,7 +2521,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.50';
+const APP_VERSION = 'v4.51';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -2668,7 +2678,7 @@ function renderDashboard() {
   const tBloq = bloqClients.reduce((a,r)=>a+rStats(r).saldo,0);
   const bloqKpi = bloqClients.length ? `<div class="kpi" style="border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.05)"><div class="kpi-label" style="color:var(--orange)">🔒 Saldo bloqueado</div><div class="kpi-value c-orange">${eur(tBloq)}</div><div class="kpi-sub">${bloqClients.length} cliente${bloqClients.length>1?'s':''} bloqueado${bloqClients.length>1?'s':''}</div></div>` : '';
   document.getElementById('kpisRapel').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Total Rapel</div><div class="kpi-value" style="color:#fff">${eur(tI)}</div><div class="kpi-sub">${db.rapels.length} clientes</div></div>
+    <div class="kpi"><div class="kpi-label">Total Rapel</div><div class="kpi-value" style="color:var(--text)">${eur(tI)}</div><div class="kpi-sub">${db.rapels.length} clientes</div></div>
     <div class="kpi"><div class="kpi-label">Rapel Consumido</div><div class="kpi-value c-accent">${eur(tG)}</div><div class="kpi-sub">${pctU}% del total</div></div>
     <div class="kpi"><div class="kpi-label">Rapel Pendiente</div><div class="kpi-value ${tS>=0?'c-green':'c-accent'}">${eur(tS)}</div><div class="kpi-sub">${db.rapels.filter(r=>rStats(r).saldo<0).length} clientes excedidos</div></div>
     ${bloqKpi}`;
@@ -2677,7 +2687,7 @@ function renderDashboard() {
   const tCan=db.puntos.reduce((a,p)=>a+pStats(p).canjeado,0);
   const tPS=tGan-tCan;
   document.getElementById('kpisPuntos').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Puntos Ganados</div><div class="kpi-value" style="color:#fff">${pts(tGan)}</div><div class="kpi-sub">${ptsEur(tGan)}</div></div>
+    <div class="kpi"><div class="kpi-label">Puntos Ganados</div><div class="kpi-value" style="color:var(--text)">${pts(tGan)}</div><div class="kpi-sub">${ptsEur(tGan)}</div></div>
     <div class="kpi"><div class="kpi-label">Puntos Canjeados</div><div class="kpi-value c-accent">${pts(tCan)}</div><div class="kpi-sub">${ptsEur(tCan)}</div></div>
     <div class="kpi"><div class="kpi-label">Puntos Pendientes</div><div class="kpi-value ${tPS>=0?'c-green':'c-accent'}">${pts(tPS)}</div><div class="kpi-sub">${ptsEur(tPS)} disponibles</div></div>`;
 
@@ -2685,7 +2695,7 @@ function renderDashboard() {
   const tBCan=db.bonus.reduce((a,b)=>a+bStats(b).canjeado,0);
   const tBS=tBGan-tBCan;
   document.getElementById('kpisBonus').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Bonus Ganado</div><div class="kpi-value" style="color:#fff">${pts(tBGan)}</div><div class="kpi-sub">${db.bonus.length} clientes</div></div>
+    <div class="kpi"><div class="kpi-label">Bonus Ganado</div><div class="kpi-value" style="color:var(--text)">${pts(tBGan)}</div><div class="kpi-sub">${db.bonus.length} clientes</div></div>
     <div class="kpi"><div class="kpi-label">Bonus Canjeado</div><div class="kpi-value c-accent">${pts(tBCan)}</div><div class="kpi-sub">descuentos aplicados</div></div>
     <div class="kpi"><div class="kpi-label">Bonus Pendiente</div><div class="kpi-value ${tBS>=0?'c-green':'c-accent'}">${pts(tBS)}</div><div class="kpi-sub">disponible para clientes</div></div>`;
 }
