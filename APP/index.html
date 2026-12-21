@@ -1031,6 +1031,15 @@
         </ul>
       </div>
       <div class="help-section">
+        <h3>Aviso de movimientos duplicados</h3>
+        <ul>
+          <li>Antes de guardar un movimiento nuevo, la app consulta la base de datos y comprueba si <strong>otra persona (o tú mismo) ya lo ha registrado</strong> para ese cliente. Si es así, avisa indicando <strong>quién lo hizo y cuándo</strong>.</li>
+          <li><strong>Rapel</strong> (nuevo rapel, venta, abono): mismo cliente, tipo, albarán e importe. <strong>Puntos</strong>: canje con el mismo albarán, puntos y descripción, o puntos ganados con la misma referencia, puntos y fecha. <strong>Bonus</strong>: mismo albarán y puntos (ganado) o mismo concepto, puntos y fecha (descontado). También en el Ajuste Especial de Rapel.</li>
+          <li>En el aviso puedes <strong>Volver y revisar</strong> (no se guarda nada), guardar <strong>solo los productos no repetidos</strong> (cuando una venta con puntos lleva varios) o <strong>Es distinto, guardar igualmente</strong> si de verdad es otro movimiento.</li>
+          <li>El botón Guardar se bloquea mientras se guarda, así un doble clic no registra el movimiento dos veces.</li>
+        </ul>
+      </div>
+      <div class="help-section">
         <h3>Editar Movimientos (Puntos y Bonus)</h3>
         <ul>
           <li>El botón <strong>Editar Puntos</strong> (azul, en pestaña Puntos) y <strong>Editar Bonus</strong> (azul, en pestaña Bonus) permiten corregir movimientos ya registrados.</li>
@@ -1102,6 +1111,17 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.52</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>Aviso de movimientos duplicados</strong>: al guardar un movimiento de Rapel, Puntos o Bonus (y el Ajuste Especial), la app consulta la base de datos y, si ya existe uno igual para ese cliente, avisa indicando <strong>quién lo registró y cuándo</strong></li>
+            <li>Se puede volver a revisar, guardar solo los productos no repetidos (venta con puntos con varias líneas) o guardarlo igualmente si es distinto. Detecta también lo que acaba de introducir otra persona desde otro ordenador</li>
+            <li>El botón Guardar se bloquea mientras guarda: un doble clic ya no registra el movimiento dos veces</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.51</span>
@@ -2187,6 +2207,23 @@
   </div>
 </div>
 
+<!-- AVISO DE MOVIMIENTO DUPLICADO (se abre encima de cualquier otro modal) -->
+<div class="overlay" id="ovlDup" style="z-index:260">
+  <div class="modal" style="max-width:560px">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:40px;margin-bottom:8px">⚠️</div>
+      <div class="modal-title" id="dupTitle">Posible movimiento duplicado</div>
+    </div>
+    <div class="modal-sub" id="dupSub" style="text-align:center"></div>
+    <div id="dupList"></div>
+    <div class="form-actions" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="dupBack">← Volver y revisar</button>
+      <button class="btn btn-primary" id="dupOnly" style="display:none"></button>
+      <button class="btn btn-danger" id="dupForce">Es distinto, guardar igualmente</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL QUICK ACTION -->
 <div class="overlay" id="ovlQuick">
   <div class="modal">
@@ -2523,7 +2560,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.51';
+const APP_VERSION = 'v4.52';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3483,7 +3520,116 @@ async function resolverClienteNuevo(nombre, flagPanel, camposExtra) {
   return { id: data[0].id, cliente: data[0] };
 }
 
-async function saveQuickAction() {
+// ══ AVISO DE MOVIMIENTOS DUPLICADOS ══
+// Antes de guardar un movimiento se consulta la base de datos (no solo lo que hay en pantalla, por si otra persona acaba de
+// registrar lo mismo desde otro ordenador) y se compara con los del mismo cliente mediante una clave normalizada por panel:
+//   Rapel   → tipo + albarán + importe (sin albarán: tipo + fecha + importe). Un abono es un GASTO negativo, por eso no choca con su venta.
+//   Puntos  → GANADO manual: referencia + puntos + fecha · CANJEADO: albarán (sin albarán, la fecha) + puntos + descripción.
+//   Bonus   → GANADO: albarán + puntos · CANJEADO: concepto + puntos + fecha.
+// Los ajustes de puntos/bonus y las importaciones del ERP no se comparan (la importación ya sobrescribe por periodo).
+// Es un aviso, no un bloqueo: si de verdad es otro movimiento se puede guardar igualmente (dos entregas iguales pueden ser legítimas).
+const MOV_TABLA={rapel:'movimientos_rapel',puntos:'movimientos_puntos',bonus:'movimientos_bonus'};
+function movNorm(s){return String(s==null?'':s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function movAlb(s){const t=String(s||'').toUpperCase().replace(/\s+/g,'');if(!t||/^[-—–]+$/.test(t)||t==='0')return '';return /^\d+$/.test(t)?t.replace(/^0+(?=\d)/,''):t;}
+function movNum(v){return String(Math.round((Number(v)||0)*100)/100);}
+function movQuien(notas){const m=String(notas||'').match(/(?:GESTIONA|INTROD\. POR|INTRODUCIDO POR|AUTORIZADO POR):\s*([^·\n]+)/i);return m?m[1].trim():'';}
+function claveMov(panel,m){
+  const f=(m.fecha||'').slice(0,10);
+  if(panel==='rapel'){
+    const a=movAlb(m.albaran);
+    return a?`${m.tipo}|${a}|${movNum(m.importe)}`:`${m.tipo}|F${f}|${movNum(m.importe)}`;
+  }
+  if(panel==='puntos'){
+    const ref=String(m.referencia||'');
+    if(m.tipo==='AJUSTE'||/^IMPORT-/i.test(ref)) return '';
+    if(m.tipo==='GANADO') return `GANADO|${movNorm(ref)}|${movNum(m.puntos)}|${f}`;
+    const a=movAlb(ref);
+    return `CANJEADO|${a||('F'+f)}|${movNum(m.puntos)}|${movNorm(splitNotasPts(m.notas).resto)}`;
+  }
+  if(m.tipo==='AJUSTE') return '';
+  const n=String(m.notas||'');
+  if(m.tipo==='GANADO'){
+    const a=movAlb((n.match(/ALB\.?\s*([^\s·]+)/i)||[])[1]);
+    return a?`GANADO|${a}|${movNum(m.importe)}`:`GANADO|F${f}|${movNum(m.importe)}`;
+  }
+  return `CANJEADO|${movNorm((n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1])}|${movNum(m.importe)}|${f}`;
+}
+// Texto corto de un movimiento para el aviso
+function descMov(panel,m){
+  const n=String(m.notas||'');
+  if(panel==='rapel'){
+    const alb=movAlb(m.albaran);
+    return `${movEsAbono(m)?'ABONO':m.tipo}${alb?' · Albarán '+pcEsc(String(m.albaran).trim()):''} · ${eur(Math.abs(Number(m.importe)||0))}`;
+  }
+  if(panel==='puntos'){
+    const alb=movAlb(m.referencia), d=splitNotasPts(m.notas).resto;
+    return `${m.tipo}${alb?' · Albarán '+pcEsc(String(m.referencia).trim()):''} · ${pts(Math.abs(Number(m.puntos)||0))}${m.tipo==='CANJEADO'&&d?' · '+pcEsc(d):''}`;
+  }
+  const alb=(n.match(/ALB\.?\s*([^\s·]+)/i)||[])[1], c=(n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1];
+  return `${m.tipo}${alb?' · Albarán '+pcEsc(alb):''}${c?' · '+pcEsc(c.trim()):''} · ${pts(Math.abs(Number(m.importe)||0))}`;
+}
+function fmtCuando(ts){
+  if(!ts) return '';
+  const d=new Date(ts); if(isNaN(d)) return '';
+  return d.toLocaleDateString('es-ES')+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+}
+// Devuelve las filas que hay que guardar, o null si la persona prefiere volver a revisar.
+async function revisarDuplicados(panel,clienteId,filas){
+  let existentes=null;
+  try{const{data,error}=await sb.from(MOV_TABLA[panel]).select('*').eq('cliente_id',clienteId);if(!error&&data)existentes=data;}catch(e){console.error(e);}
+  if(!existentes){
+    const lista=panel==='rapel'?db.rapels:panel==='bonus'?db.bonus:db.puntos;
+    existentes=(lista.find(x=>x.id===clienteId)||{}).movimientos||[];
+  }
+  const porClave={};
+  existentes.forEach(m=>{const k=claveMov(panel,m);if(k)(porClave[k]=porClave[k]||[]).push(m);});
+  const vistas={}, dups=[];
+  filas.forEach((f,i)=>{
+    const k=claveMov(panel,f); if(!k) return;
+    const ya=porClave[k]||[], rep=vistas[k]!==undefined?vistas[k]:null;
+    if(vistas[k]===undefined) vistas[k]=i;
+    if(ya.length||rep!==null) dups.push({i,f,ya,rep});
+  });
+  if(!dups.length) return filas;
+  const r=await mostrarAvisoDup(panel,filas,dups);
+  if(r==='todas') return filas;
+  if(r==='solo'){const idx=new Set(dups.map(d=>d.i));return filas.filter((_,i)=>!idx.has(i));}
+  return null;
+}
+function mostrarAvisoDup(panel,filas,dups){
+  return new Promise(resolve=>{
+    const ovl=document.getElementById('ovlDup');
+    const multi=filas.length>1, idx=new Set(dups.map(d=>d.i)), restantes=filas.length-idx.size;
+    document.getElementById('dupTitle').textContent=multi?'Posibles movimientos duplicados':'Posible movimiento duplicado';
+    document.getElementById('dupSub').textContent=(dups.length===1?'Este movimiento coincide':'Estos movimientos coinciden')+' con '+(dups.some(d=>d.ya.length)?'otro ya registrado':'otro del mismo formulario')+'. Puede que otra persona ya lo haya introducido.';
+    document.getElementById('dupList').innerHTML=dups.map(d=>{
+      const ya=d.ya.map(m=>`<div style="margin-top:6px;color:var(--text-dim)">Ya registrado${m.created_at?' el '+fmtCuando(m.created_at):''}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}${m.fecha?' · fecha del movimiento '+fmtFecha(m.fecha):''}</div>`).join('');
+      const rep=d.rep!==null?`<div style="margin-top:6px;color:var(--text-dim)">Repetido en este mismo formulario (igual que el producto ${d.rep+1})</div>`:'';
+      return `<div style="background:rgba(226,6,19,.08);border:1px solid rgba(226,6,19,.3);border-radius:8px;padding:12px 14px;margin-bottom:10px;font-family:var(--font-mono);font-size:12px;color:var(--text)"><div style="font-weight:700">${multi?'Producto '+(d.i+1)+' · ':''}${descMov(panel,d.f)}</div>${ya}${rep}</div>`;
+    }).join('');
+    const only=document.getElementById('dupOnly');
+    only.style.display=(multi&&restantes>0)?'':'none';
+    only.textContent=restantes===1?'Guardar solo el producto no repetido':`Guardar solo los ${restantes} no repetidos`;
+    const fin=v=>{ovl.classList.remove('open');window.removeEventListener('keydown',esc,true);resolve(v);};
+    const esc=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();fin('volver');}};
+    window.addEventListener('keydown',esc,true);
+    document.getElementById('dupBack').onclick=()=>fin('volver');
+    only.onclick=()=>fin('solo');
+    document.getElementById('dupForce').onclick=()=>fin('todas');
+    ovl.classList.add('open');
+  });
+}
+
+// Doble clic o doble Intro = el duplicado más habitual: mientras se guarda, el botón queda bloqueado.
+let _qaBusy=false;
+async function saveQuickAction(){
+  if(_qaBusy) return;
+  _qaBusy=true;
+  const btn=document.getElementById('qaBtn'); if(btn) btn.disabled=true;
+  try{ await _saveQuickAction(); } finally { _qaBusy=false; if(btn) btn.disabled=false; }
+}
+
+async function _saveQuickAction() {
   if(!quickMode) return;
   const{tipo,subtipo}=quickMode;
   let clienteId=document.getElementById('qaCliente').value;
@@ -3541,7 +3687,9 @@ async function saveQuickAction() {
     // engrosa el saldo disponible, con el mismo signo con el que ya lo entiende rStats().
     const dbTipo = subtipo==='ABONO' ? 'GASTO' : subtipo;
     const dbImporte = subtipo==='ABONO' ? -imp : imp;
-    const{data,error}=await sb.from('movimientos_rapel').insert({cliente_id:clienteId,tipo:dbTipo,albaran:alb,importe:dbImporte,fecha,notas:notasRapel}).select();
+    const fila={cliente_id:clienteId,tipo:dbTipo,albaran:alb,importe:dbImporte,fecha,notas:notasRapel};
+    if(!(await revisarDuplicados('rapel',clienteId,[fila]))){setSynced();return;}
+    const{data,error}=await sb.from('movimientos_rapel').insert(fila).select();
     if(error){alert('Error: '+error.message);setError();return;}
     if(r) r.movimientos.push(data[0]);
   } else if(tipo==='bonus') {
@@ -3557,7 +3705,9 @@ async function saveQuickAction() {
       if(!concepto){alert('El campo "Concepto" es obligatorio');return;}
       notasBonus=`CONCEPTO: ${concepto} · GESTIONA: ${currentUserName()}`+(notas?`\n${notas}`:'');
     }
-    const{data,error}=await sb.from('movimientos_bonus').insert({cliente_id:clienteId,tipo:subtipo,importe:imp,fecha,notas:notasBonus}).select();
+    const fila={cliente_id:clienteId,tipo:subtipo,importe:imp,fecha,notas:notasBonus};
+    if(!(await revisarDuplicados('bonus',clienteId,[fila]))){setSynced();return;}
+    const{data,error}=await sb.from('movimientos_bonus').insert(fila).select();
     if(error){alert('Error: '+error.message);setError();return;}
     const b=db.bonus.find(x=>x.id===clienteId);
     if(b) b.movimientos.push(data[0]);
@@ -3575,7 +3725,9 @@ async function saveQuickAction() {
       }
       if(!lineas.length){alert('Introduce al menos un producto con sus puntos');return;}
       const filas=lineas.map(l=>({cliente_id:clienteId,tipo:'CANJEADO',puntos:l.puntos,referencia,fecha,notas:`GESTIONA: ${currentUserName()}`+(l.desc?` · ${l.desc}`:'')}));
-      const{data,error}=await sb.from('movimientos_puntos').insert(filas).select();
+      const aGuardar=await revisarDuplicados('puntos',clienteId,filas);
+      if(!aGuardar){setSynced();return;}
+      const{data,error}=await sb.from('movimientos_puntos').insert(aGuardar).select();
       if(error){alert('Error: '+error.message);setError();return;}
       const p=db.puntos.find(x=>x.id===clienteId);
       if(p) data.forEach(d=>p.movimientos.push(d));
@@ -3590,7 +3742,9 @@ async function saveQuickAction() {
       if(!notasFinal) notasFinal=buildCalcNotas();
       notasFinal=`INTROD. POR: ${currentUserName()}`+(notasFinal?` · ${notasFinal}`:'');
     }
-    const{data,error}=await sb.from('movimientos_puntos').insert({cliente_id:clienteId,tipo:subtipo,puntos,referencia,fecha,notas:notasFinal}).select();
+    const fila={cliente_id:clienteId,tipo:subtipo,puntos,referencia,fecha,notas:notasFinal};
+    if(!(await revisarDuplicados('puntos',clienteId,[fila]))){setSynced();return;}
+    const{data,error}=await sb.from('movimientos_puntos').insert(fila).select();
     if(error){alert('Error: '+error.message);setError();return;}
     const p=db.puntos.find(x=>x.id===clienteId);
     if(p) p.movimientos.push(data[0]);
@@ -5566,7 +5720,13 @@ function openAjuste(preselId) {
   setTimeout(()=>sel.focus(),100);
 }
 
+let _ajBusy = false;
 async function saveAjuste() {
+  if (_ajBusy) return;
+  _ajBusy = true;
+  try { await _saveAjuste(); } finally { _ajBusy = false; }
+}
+async function _saveAjuste() {
   const clienteId = document.getElementById('ajCliente').value;
   const tipo      = document.getElementById('ajTipo').value;
   const fecha     = document.getElementById('ajFecha').value || today();
@@ -5592,14 +5752,9 @@ async function saveAjuste() {
   const notasCompletas = `Autorizado por: ${currentUserName()} · ${motivo}` + (notas ? `\n${notas}` : '');
 
   setSaving();
-  const {data, error} = await sb.from('movimientos_rapel').insert({
-    cliente_id: clienteId,
-    tipo: 'AJUSTE',
-    importe: importeSigned,
-    fecha,
-    albaran: '—',
-    notas: notasCompletas
-  }).select();
+  const filaAj = { cliente_id: clienteId, tipo: 'AJUSTE', importe: importeSigned, fecha, albaran: '—', notas: notasCompletas };
+  if (!(await revisarDuplicados('rapel', clienteId, [filaAj]))) { setSynced(); return; }
+  const {data, error} = await sb.from('movimientos_rapel').insert(filaAj).select();
   if (error) { alert('Error: '+error.message); setError(); return; }
   r.movimientos.push(data[0]);
   setSynced();
