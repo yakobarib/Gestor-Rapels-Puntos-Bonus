@@ -1075,7 +1075,8 @@
         <ul>
           <li>Antes de guardar un movimiento nuevo, la app consulta la base de datos y comprueba si <strong>otra persona (o tú mismo) ya lo ha registrado</strong> para ese cliente. Si es así, avisa indicando <strong>quién lo hizo y cuándo</strong>.</li>
           <li><strong>Rapel</strong> (nuevo rapel, venta, abono): mismo cliente, tipo, albarán e importe. <strong>Puntos</strong>: canje con el mismo albarán, puntos y descripción, o puntos ganados con la misma referencia, puntos y fecha. <strong>Bonus</strong>: mismo albarán y puntos (ganado) o mismo concepto, puntos y fecha (descontado). También en el Ajuste Especial de Rapel.</li>
-          <li>En el aviso puedes <strong>Volver y revisar</strong> (no se guarda nada), guardar <strong>solo los productos no repetidos</strong> (cuando una venta con puntos lleva varios) o <strong>Es distinto, guardar igualmente</strong> si de verdad es otro movimiento.</li>
+          <li><strong>Duplicado exacto = bloqueado.</strong> Si ya existe un movimiento igual con albarán, referencia o concepto (mismo cliente, albarán e importe), la app no deja guardarlo: solo puedes <strong>Volver y revisar</strong> (o, en una venta con puntos de varios productos, guardar <strong>solo los no repetidos</strong>). Si es un movimiento distinto, cambia el albarán, el concepto o el importe.</li>
+          <li>Es un <strong>aviso</strong> (con <strong>Es distinto, guardar igualmente</strong>) cuando el movimiento no lleva albarán —entonces se compara por fecha— o cuando un producto se repite dentro de la misma venta.</li>
           <li>El botón Guardar se bloquea mientras se guarda, así un doble clic no registra el movimiento dos veces.</li>
         </ul>
       </div>
@@ -1151,6 +1152,15 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.55</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>Duplicados exactos: ya no se pueden guardar.</strong> Si el movimiento ya está registrado para ese cliente con el mismo albarán (o referencia/concepto) e importe, la app lo bloquea y solo deja <strong>Volver y revisar</strong>. Si de verdad es otro, hay que cambiar el albarán, el concepto o el importe. Sigue siendo solo un aviso (con «guardar igualmente») cuando no hay albarán —se compara por fecha— o cuando se repite un producto dentro de la misma venta con puntos</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.54</span>
@@ -2636,7 +2646,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.54';
+const APP_VERSION = 'v4.55';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3603,7 +3613,8 @@ async function resolverClienteNuevo(nombre, flagPanel, camposExtra) {
 //   Puntos  → GANADO manual: referencia + puntos + fecha · CANJEADO: albarán (sin albarán, la fecha) + puntos + descripción.
 //   Bonus   → GANADO: albarán + puntos · CANJEADO: concepto + puntos + fecha.
 // Los ajustes de puntos/bonus y las importaciones del ERP no se comparan (la importación ya sobrescribe por periodo).
-// Es un aviso, no un bloqueo: si de verdad es otro movimiento se puede guardar igualmente (dos entregas iguales pueden ser legítimas).
+// Estricto solo con el duplicado EXACTO de algo ya guardado y con identificador propio (albarán, referencia o concepto): no se puede guardar.
+// Es solo aviso (se puede guardar igualmente) cuando no hay albarán (la clave usa la fecha) o cuando se repite dentro del mismo formulario.
 const MOV_TABLA={rapel:'movimientos_rapel',puntos:'movimientos_puntos',bonus:'movimientos_bonus'};
 function movNorm(s){return String(s==null?'':s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
 function movAlb(s){const t=String(s||'').toUpperCase().replace(/\s+/g,'');if(!t||/^[-—–]+$/.test(t)||t==='0')return '';return /^\d+$/.test(t)?t.replace(/^0+(?=\d)/,''):t;}
@@ -3634,6 +3645,13 @@ function claveMov(panel,m){
   }
   const c=movNorm((n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1]);
   return (!c&&!f)?'':`CANJEADO|${c}|${movNum(m.importe)}|${f}`;
+}
+// ¿La clave se apoya en un identificador propio (albarán/referencia/concepto) y no solo en la fecha?
+function movClaveFuerte(panel,m){
+  if(panel==='rapel') return !!movAlb(m.albaran);
+  if(panel==='puntos') return m.tipo==='GANADO'?!!String(m.referencia||'').trim():!!movAlb(m.referencia);
+  const n=String(m.notas||'');
+  return m.tipo==='GANADO'?!!movAlb((n.match(/ALB\.?\s*([^\s·]+)/i)||[])[1]):!!movNorm((n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1]);
 }
 // Texto corto de un movimiento para el aviso
 function descMov(panel,m){
@@ -3669,11 +3687,11 @@ async function revisarDuplicados(panel,clienteId,filas){
     const k=claveMov(panel,f); if(!k) return;
     const ya=porClave[k]||[], rep=vistas[k]!==undefined?vistas[k]:null;
     if(vistas[k]===undefined) vistas[k]=i;
-    if(ya.length||rep!==null) dups.push({i,f,ya,rep});
+    if(ya.length||rep!==null) dups.push({i,f,ya,rep,dura:ya.length>0&&movClaveFuerte(panel,f)});
   });
   if(!dups.length) return filas;
   const r=await mostrarAvisoDup(panel,filas,dups);
-  if(r==='todas') return filas;
+  if(r==='todas') return dups.some(d=>d.dura)?null:filas;
   if(r==='solo'){const idx=new Set(dups.map(d=>d.i));return filas.filter((_,i)=>!idx.has(i));}
   return null;
 }
@@ -3681,8 +3699,11 @@ function mostrarAvisoDup(panel,filas,dups){
   return new Promise(resolve=>{
     const ovl=document.getElementById('ovlDup');
     const multi=filas.length>1, idx=new Set(dups.map(d=>d.i)), restantes=filas.length-idx.size;
-    document.getElementById('dupTitle').textContent=multi?'Posibles movimientos duplicados':'Posible movimiento duplicado';
-    document.getElementById('dupSub').textContent=(dups.length===1?'Este movimiento coincide':'Estos movimientos coinciden')+' con '+(dups.some(d=>d.ya.length)?'otro ya registrado':'otro del mismo formulario')+'. Puede que otra persona ya lo haya introducido.';
+    const bloq=dups.some(d=>d.dura);
+    document.getElementById('dupTitle').textContent=bloq?(multi?'Movimientos ya registrados':'Movimiento ya registrado'):(multi?'Posibles movimientos duplicados':'Posible movimiento duplicado');
+    document.getElementById('dupSub').textContent=bloq
+      ?'No se puede guardar: ya existe exactamente igual (mismo cliente, albarán/concepto e importe). Si es un movimiento distinto, cambia el albarán, el concepto o el importe.'
+      :(dups.length===1?'Este movimiento coincide':'Estos movimientos coinciden')+' con '+(dups.some(d=>d.ya.length)?'otro ya registrado':'otro del mismo formulario')+'. Puede que otra persona ya lo haya introducido.';
     document.getElementById('dupList').innerHTML=dups.map(d=>{
       const ya=d.ya.map(m=>`<div style="margin-top:6px;color:var(--text-dim)">Ya registrado${m.created_at?' el '+fmtCuando(m.created_at):''}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}${m.fecha?' · fecha del movimiento '+fmtFecha(m.fecha):''}</div>`).join('');
       const rep=d.rep!==null?`<div style="margin-top:6px;color:var(--text-dim)">Repetido en este mismo formulario (igual que el producto ${d.rep+1})</div>`:'';
@@ -3690,6 +3711,7 @@ function mostrarAvisoDup(panel,filas,dups){
     }).join('');
     const only=document.getElementById('dupOnly');
     only.style.display=(multi&&restantes>0)?'':'none';
+    document.getElementById('dupForce').style.display=bloq?'none':'';
     only.textContent=restantes===1?'Guardar solo el producto no repetido':`Guardar solo los ${restantes} no repetidos`;
     const fin=v=>{ovl.classList.remove('open');window.removeEventListener('keydown',esc,true);resolve(v);};
     const esc=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();fin('volver');}};
