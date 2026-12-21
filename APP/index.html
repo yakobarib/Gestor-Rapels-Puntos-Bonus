@@ -305,10 +305,7 @@
   .fgr{display:flex;flex-direction:column;gap:6px}
   .fgr.full{grid-column:1/-1}
   /* Diagnóstico de datos */
-  .diag-btn{position:relative}
-  .diag-count{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--neg);color:#fff;font:700 10px/18px var(--font-ui);text-align:center;padding:0 5px;box-sizing:border-box}
-  .diag-count.warn{background:var(--orange)}
-  .diag-count:empty{display:none}
+  #diagCount[hidden]{display:none}
   .dg-modal{max-width:940px}
   .dg-sum{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
   .dg-chip{font-family:var(--font-mono);font-size:11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);padding:6px 12px}
@@ -628,6 +625,10 @@
       <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
       Histórico
     </button>
+    <button class="nav-item edit-only" id="diagBtn" onclick="openDiag()" title="Diagnóstico de datos: duplicados e incoherencias">
+      <span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+      Diagnóstico <span class="nav-badge badge-red" id="diagCount" hidden></span>
+    </button>
   </nav>
   <div class="sidebar-footer">
     <p>Diseñado por <span>Yakoba Moreno</span></p>
@@ -644,7 +645,6 @@
     <div class="readonly-badge hdr-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Solo lectura</div>
     <div class="hdr-chip" id="saveBadge">Conectando...</div>
     <button class="icon-btn edit-only has-text is-red" onclick="openCierre()" title="Cierre de Año"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Cierre Año</span></button>
-    <button class="icon-btn edit-only has-text diag-btn" id="diagBtn" onclick="openDiag()" title="Diagnóstico de datos: duplicados e incoherencias"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Diagnóstico</span><span class="diag-count" id="diagCount"></span></button>
     <button class="icon-btn" onclick="openHelp()" title="Ayuda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2.5-2.5 4.2"/><circle cx="12" cy="17.5" r=".8" fill="currentColor" stroke="none"/></svg></button>
     <div class="opts-wrap">
       <button class="icon-btn" onclick="toggleOpts()" title="Ajustes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1062,7 +1062,7 @@
       <div class="help-section">
         <h3>Diagnóstico de datos</h3>
         <ul>
-          <li>El botón <strong>Diagnóstico</strong> de la cabecera (solo en ordenador) revisa los datos ya guardados. El número rojo indica los <strong>errores</strong> abiertos; si solo hay cosas por revisar, el número es naranja.</li>
+          <li>La opción <strong>Diagnóstico</strong> de la barra lateral, bajo Histórico (solo en ordenador), revisa los datos ya guardados. El número rojo indica los <strong>errores</strong> abiertos; si solo hay cosas por revisar, el número es naranja.</li>
           <li><strong>Errores</strong>: movimientos duplicados (mismo cliente, albarán e importe), importes o puntos a cero o con signo imposible y fechas futuras o anteriores a 2020. En los duplicados, <strong>🗑 Eliminar</strong> borra el sobrante (se conserva el primero registrado) tras pedir confirmación.</li>
           <li><strong>Por revisar</strong>: clientes que no están en ningún panel, mismo código ERP en varios clientes, nombres muy parecidos, saldos negativos, importaciones con fechas solapadas, puntos de una categoría que el cliente no tiene (Mecánica/Carrocería) y clientes de Puntos sin código ERP. Pueden ser correctos.</li>
           <li><strong>Información</strong>: movimientos sin fecha o sin albarán (habituales en cargas antiguas).</li>
@@ -1153,11 +1153,20 @@
       <div class="help-ver">
         <div class="help-ver-item">
           <div class="help-ver-head">
+            <span class="help-ver-num">v4.54</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>«Diagnóstico» pasa a la barra lateral</strong>, debajo de Histórico, y su número usa el mismo globo que Rapels, Puntos y Bonus (rojo si hay errores, naranja si solo hay cosas por revisar; sin número si todo está bien). Sigue oculto en móvil</li>
+          </ul>
+        </div>
+        <div class="help-ver-item">
+          <div class="help-ver-head">
             <span class="help-ver-num">v4.53</span>
             <span class="help-ver-date">Diciembre 2026</span>
           </div>
           <ul class="help-ver-list">
-            <li><strong>Nuevo botón «Diagnóstico»</strong> en la cabecera (solo en ordenador) con un número rojo si hay errores: revisa los datos ya introducidos y los agrupa en <strong>Errores</strong> (movimientos duplicados, importes o fechas imposibles), <strong>Por revisar</strong> (clientes repetidos o parecidos, saldos negativos, importaciones solapadas, clasificación Mecánica/Carrocería que no cuadra, clientes sin código ERP) e <strong>Información</strong> (movimientos sin fecha o sin albarán)</li>
+            <li><strong>Nuevo botón «Diagnóstico»</strong> (solo en ordenador) con un número rojo si hay errores: revisa los datos ya introducidos y los agrupa en <strong>Errores</strong> (movimientos duplicados, importes o fechas imposibles), <strong>Por revisar</strong> (clientes repetidos o parecidos, saldos negativos, importaciones solapadas, clasificación Mecánica/Carrocería que no cuadra, clientes sin código ERP) e <strong>Información</strong> (movimientos sin fecha o sin albarán)</li>
             <li>En los duplicados exactos hay un botón <strong>Eliminar</strong> (con confirmación) que borra el sobrante y conserva el primero registrado. El resto de avisos se pueden marcar como <strong>Revisado</strong> (se guarda en ese ordenador) y se pueden volver a activar</li>
           </ul>
         </div>
@@ -2627,7 +2636,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.53';
+const APP_VERSION = 'v4.54';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -6427,8 +6436,10 @@ function diagContar(res,rev){
 function renderDiagBadge(){
   const el=document.getElementById('diagCount'); if(!el) return;
   const n=diagContar(diagCalcular(),diagRevisados());
-  el.textContent=n.error?n.error:(n.revisar?n.revisar:'');
-  el.classList.toggle('warn',!n.error&&n.revisar>0);
+  const num=n.error?n.error:(n.revisar?n.revisar:0);
+  el.textContent=num||'';
+  el.hidden=!num;
+  el.className='nav-badge '+(n.error?'badge-red':'badge-orange');
   const b=document.getElementById('diagBtn');
   if(b) b.title='Diagnóstico de datos: '+(n.error+n.revisar+n.info?`${n.error} errores, ${n.revisar} por revisar, ${n.info} informativos`:'sin problemas');
 }
