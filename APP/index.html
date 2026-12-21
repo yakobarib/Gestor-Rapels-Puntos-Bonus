@@ -304,6 +304,34 @@
   .fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .fgr{display:flex;flex-direction:column;gap:6px}
   .fgr.full{grid-column:1/-1}
+  /* Diagnóstico de datos */
+  .diag-btn{position:relative}
+  .diag-count{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--neg);color:#fff;font:700 10px/18px var(--font-ui);text-align:center;padding:0 5px;box-sizing:border-box}
+  .diag-count.warn{background:var(--orange)}
+  .diag-count:empty{display:none}
+  .dg-modal{max-width:940px}
+  .dg-sum{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+  .dg-chip{font-family:var(--font-mono);font-size:11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);padding:6px 12px}
+  .dg-chip b{color:var(--text);font-size:13px;margin-right:4px}
+  .dg-chip.error b{color:var(--neg)}.dg-chip.revisar b{color:var(--orange)}.dg-chip.info b{color:var(--blue)}
+  .dg-lvl-t{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-dim);margin:20px 0 8px}
+  .dg-find{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface2);overflow:hidden}
+  .dg-find.error{border-color:rgba(226,6,19,.45)}.dg-find.revisar{border-color:rgba(245,158,11,.4)}
+  .dg-find>summary{cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;list-style:none}
+  .dg-find>summary::-webkit-details-marker{display:none}
+  .dg-find>summary::before{content:'▸';color:var(--text-dim);font-size:11px;transition:transform .15s}
+  .dg-find[open]>summary::before{transform:rotate(90deg)}
+  .dg-pill{margin-left:auto;font-family:var(--font-mono);font-size:11px;border-radius:10px;padding:1px 9px;background:var(--surface);border:1px solid var(--border)}
+  .dg-find.error .dg-pill{color:var(--neg);border-color:var(--neg)}.dg-find.revisar .dg-pill{color:var(--orange);border-color:var(--orange)}
+  .dg-ayuda{padding:0 14px 10px;font-size:12px;color:var(--text-dim);line-height:1.5}
+  .dg-all{padding:0 14px 10px;text-align:right}
+  .dg-item{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--border);font-size:12px}
+  .dg-main{flex:1;min-width:0}
+  .dg-sub{color:var(--text-dim);font-family:var(--font-mono);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+  .dg-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:11px;font-family:var(--font-mono)}
+  .dg-act{flex:none}
+  .dg-ok{text-align:center;padding:28px 10px;color:var(--text-dim);font-size:13px}
+  .dg-ok b{display:block;color:var(--green);font-size:16px;margin-bottom:4px}
   .qa-line{display:flex;gap:8px;margin-bottom:8px;align-items:center}
   .qa-line .qa-l-pts{width:120px;flex:none}
   .qa-line .qa-l-desc{flex:1;min-width:0}
@@ -616,6 +644,7 @@
     <div class="readonly-badge hdr-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Solo lectura</div>
     <div class="hdr-chip" id="saveBadge">Conectando...</div>
     <button class="icon-btn edit-only has-text is-red" onclick="openCierre()" title="Cierre de Año"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Cierre Año</span></button>
+    <button class="icon-btn edit-only has-text diag-btn" id="diagBtn" onclick="openDiag()" title="Diagnóstico de datos: duplicados e incoherencias"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Diagnóstico</span><span class="diag-count" id="diagCount"></span></button>
     <button class="icon-btn" onclick="openHelp()" title="Ayuda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2.5-2.5 4.2"/><circle cx="12" cy="17.5" r=".8" fill="currentColor" stroke="none"/></svg></button>
     <div class="opts-wrap">
       <button class="icon-btn" onclick="toggleOpts()" title="Ajustes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1031,6 +1060,17 @@
         </ul>
       </div>
       <div class="help-section">
+        <h3>Diagnóstico de datos</h3>
+        <ul>
+          <li>El botón <strong>Diagnóstico</strong> de la cabecera (solo en ordenador) revisa los datos ya guardados. El número rojo indica los <strong>errores</strong> abiertos; si solo hay cosas por revisar, el número es naranja.</li>
+          <li><strong>Errores</strong>: movimientos duplicados (mismo cliente, albarán e importe), importes o puntos a cero o con signo imposible y fechas futuras o anteriores a 2020. En los duplicados, <strong>🗑 Eliminar</strong> borra el sobrante (se conserva el primero registrado) tras pedir confirmación.</li>
+          <li><strong>Por revisar</strong>: clientes que no están en ningún panel, mismo código ERP en varios clientes, nombres muy parecidos, saldos negativos, importaciones con fechas solapadas, puntos de una categoría que el cliente no tiene (Mecánica/Carrocería) y clientes de Puntos sin código ERP. Pueden ser correctos.</li>
+          <li><strong>Información</strong>: movimientos sin fecha o sin albarán (habituales en cargas antiguas).</li>
+          <li><strong>✓ Revisado</strong> oculta un aviso que sabes que es correcto; se guarda en ese ordenador y puede reactivarse abajo, en «Marcados como revisados». Si el dato cambia (p. ej. otro saldo), vuelve a avisar.</li>
+          <li>Revisa lo que hay cargado en tu pantalla; pulsa <strong>↻ Actualizar</strong> para traer lo último de la base de datos.</li>
+        </ul>
+      </div>
+      <div class="help-section">
         <h3>Aviso de movimientos duplicados</h3>
         <ul>
           <li>Antes de guardar un movimiento nuevo, la app consulta la base de datos y comprueba si <strong>otra persona (o tú mismo) ya lo ha registrado</strong> para ese cliente. Si es así, avisa indicando <strong>quién lo hizo y cuándo</strong>.</li>
@@ -1111,6 +1151,16 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.53</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>Nuevo botón «Diagnóstico»</strong> en la cabecera (solo en ordenador) con un número rojo si hay errores: revisa los datos ya introducidos y los agrupa en <strong>Errores</strong> (movimientos duplicados, importes o fechas imposibles), <strong>Por revisar</strong> (clientes repetidos o parecidos, saldos negativos, importaciones solapadas, clasificación Mecánica/Carrocería que no cuadra, clientes sin código ERP) e <strong>Información</strong> (movimientos sin fecha o sin albarán)</li>
+            <li>En los duplicados exactos hay un botón <strong>Eliminar</strong> (con confirmación) que borra el sobrante y conserva el primero registrado. El resto de avisos se pueden marcar como <strong>Revisado</strong> (se guarda en ese ordenador) y se pueden volver a activar</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.52</span>
@@ -2207,6 +2257,23 @@
   </div>
 </div>
 
+<!-- DIAGNÓSTICO DE DATOS (solo escritorio: el botón de la cabecera es .edit-only) -->
+<div class="overlay" id="ovlDiag">
+  <div class="modal dg-modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div>
+        <div class="modal-title">Diagnóstico de datos</div>
+        <div class="modal-sub" id="diagSub" style="margin-bottom:0">—</div>
+      </div>
+      <div style="display:flex;gap:8px;flex:none">
+        <button class="btn btn-ghost btn-sm" onclick="diagActualizar()">↻ Actualizar</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeOverlay('ovlDiag')">Cerrar</button>
+      </div>
+    </div>
+    <div id="diagBody"></div>
+  </div>
+</div>
+
 <!-- AVISO DE MOVIMIENTO DUPLICADO (se abre encima de cualquier otro modal) -->
 <div class="overlay" id="ovlDup" style="z-index:260">
   <div class="modal" style="max-width:560px">
@@ -2560,7 +2627,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.52';
+const APP_VERSION = 'v4.53';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -2705,7 +2772,7 @@ function updateBadges() {
 }
 
 // ══ RENDER ALL ══
-function renderAll() { renderDashboard(); renderRapels(); renderPuntos(); renderBonus(); renderConsumo(); renderMesesImportados(); updateBadges(); }
+function renderAll() { renderDashboard(); renderRapels(); renderPuntos(); renderBonus(); renderConsumo(); renderMesesImportados(); updateBadges(); renderDiagBadge(); }
 
 // ══ DASHBOARD ══
 function renderDashboard() {
@@ -3535,24 +3602,29 @@ function movNum(v){return String(Math.round((Number(v)||0)*100)/100);}
 function movQuien(notas){const m=String(notas||'').match(/(?:GESTIONA|INTROD\. POR|INTRODUCIDO POR|AUTORIZADO POR):\s*([^·\n]+)/i);return m?m[1].trim():'';}
 function claveMov(panel,m){
   const f=(m.fecha||'').slice(0,10);
+  // Sin albarán ni fecha no hay con qué comparar (cargas antiguas): no se considera duplicado.
   if(panel==='rapel'){
     const a=movAlb(m.albaran);
+    if(!a&&!f) return '';
     return a?`${m.tipo}|${a}|${movNum(m.importe)}`:`${m.tipo}|F${f}|${movNum(m.importe)}`;
   }
   if(panel==='puntos'){
     const ref=String(m.referencia||'');
     if(m.tipo==='AJUSTE'||/^IMPORT-/i.test(ref)) return '';
-    if(m.tipo==='GANADO') return `GANADO|${movNorm(ref)}|${movNum(m.puntos)}|${f}`;
+    if(m.tipo==='GANADO') return (!ref.trim()&&!f)?'':`GANADO|${movNorm(ref)}|${movNum(m.puntos)}|${f}`;
     const a=movAlb(ref);
+    if(!a&&!f) return '';
     return `CANJEADO|${a||('F'+f)}|${movNum(m.puntos)}|${movNorm(splitNotasPts(m.notas).resto)}`;
   }
   if(m.tipo==='AJUSTE') return '';
   const n=String(m.notas||'');
   if(m.tipo==='GANADO'){
     const a=movAlb((n.match(/ALB\.?\s*([^\s·]+)/i)||[])[1]);
+    if(!a&&!f) return '';
     return a?`GANADO|${a}|${movNum(m.importe)}`:`GANADO|F${f}|${movNum(m.importe)}`;
   }
-  return `CANJEADO|${movNorm((n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1])}|${movNum(m.importe)}|${f}`;
+  const c=movNorm((n.match(/CONCEPTO:\s*([^·\n]+)/i)||[])[1]);
+  return (!c&&!f)?'':`CANJEADO|${c}|${movNum(m.importe)}|${f}`;
 }
 // Texto corto de un movimiento para el aviso
 function descMov(panel,m){
@@ -6224,6 +6296,199 @@ function switchHelp(tab, btn) {
   document.querySelectorAll('.help-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
+
+// ══ DIAGNÓSTICO DE DATOS ══
+// Revisa lo que hay cargado en pantalla (db.*) y lo agrupa en Errores / Por revisar / Info. Solo lee; lo único que modifica es
+// eliminar un movimiento duplicado exacto (con confirmación). "Revisado" se guarda en este navegador (localStorage), no en la BD.
+// Botón en la cabecera (.edit-only: oculto en móvil) con un número rojo = errores abiertos (naranja si solo hay cosas por revisar).
+const DIAG_LS='ri_rp_diag_revisados';
+const DIAG_DB={rapel:'rapels',puntos:'puntos',bonus:'bonus'};
+const DIAG_PN={rapel:'Rapel',puntos:'Puntos',bonus:'Bonus'};
+const DIAG_NIVELES=[['error','Errores','rojo: hay que corregirlos'],['revisar','Por revisar','pueden ser correctos; si lo son, márcalos como revisados'],['info','Información','datos incompletos, sin gravedad']];
+function diagRevisados(){try{return new Set(JSON.parse(localStorage.getItem(DIAG_LS)||'[]'));}catch(e){return new Set();}}
+function diagGuardar(s){try{localStorage.setItem(DIAG_LS,JSON.stringify([...s]));}catch(e){}}
+
+function diagCalcular(){
+  const F=[];
+  const add=(id,nivel,titulo,ayuda,items)=>{if(items.length)F.push({id,nivel,titulo,ayuda,items});};
+  const hoy=today(), paneles=['rapel','puntos','bonus'], lista=p=>db[DIAG_DB[p]]||[];
+  const valor=(p,m)=>Number(p==='puntos'?m.puntos:m.importe);
+  const fmtV=(p,v)=>p==='rapel'?eur(v):pts(v);
+  const stat=(p,c)=>p==='rapel'?rStats(c):p==='puntos'?pStats(c):bStats(c);
+  const ord=(a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id));
+  const movs=function*(){for(const p of paneles)for(const c of lista(p))for(const m of (c.movimientos||[]))yield [p,c,m];};
+
+  // ERRORES
+  const dup=[];
+  paneles.forEach(p=>lista(p).forEach(c=>{
+    const g={};
+    (c.movimientos||[]).forEach(m=>{const k=claveMov(p,m);if(k)(g[k]=g[k]||[]).push(m);});
+    Object.keys(g).forEach(k=>{
+      const ms=g[k].sort(ord); if(ms.length<2) return;
+      dup.push({key:`dup|${p}|${c.id}|${ms.map(m=>m.id).join(',')}`,cliente:c.nombre,panel:p,resumen:descMov(p,ms[0]),
+        lineas:ms.map((m,i)=>({html:`${i===0?'<span class="tag tag-ingreso">PRIMERA</span>':'<span class="tag tag-gasto">POSIBLE DUPLICADA</span>'} ${fmtCuando(m.created_at)||fmtFecha(m.fecha)}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}`,del:i>0?{p,c:c.id,m:m.id}:null}))});
+    });
+  }));
+  add('dup','error','Movimientos duplicados','Mismo cliente con el mismo albarán (o referencia) e importe. Se conserva el primero registrado y puedes eliminar los sobrantes. Si son dos movimientos distintos de verdad (p. ej. dos líneas iguales de un mismo albarán), pulsa «Revisado».',dup);
+
+  const val=[], fec=[];
+  for(const [p,c,m] of movs()){
+    if(m.tipo!=='AJUSTE'){
+      const v=valor(p,m); let mo='';
+      if(!isFinite(v)||v===0) mo='importe o puntos a cero o vacío';
+      else if(v<0&&(m.tipo==='INGRESO'||m.tipo==='CANJEADO'||(p==='bonus'&&m.tipo==='GANADO'))) mo='cantidad negativa en un movimiento de tipo '+m.tipo;
+      if(mo) val.push({key:`val|${p}|${m.id}`,cliente:c.nombre,panel:p,resumen:`${fmtFecha(m.fecha)} · ${descMov(p,m)}`,sub:mo});
+    }
+    if(m.fecha){
+      const f=String(m.fecha).slice(0,10); let mo='';
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(f)) mo='fecha con formato no válido';
+      else if(f>hoy) mo='fecha futura ('+fmtFecha(f)+')';
+      else if(+f.slice(0,4)<2020) mo='fecha anterior a 2020 ('+fmtFecha(f)+')';
+      if(mo) fec.push({key:`fec|${p}|${m.id}|${f}`,cliente:c.nombre,panel:p,resumen:descMov(p,m),sub:mo});
+    }
+  }
+  add('val','error','Importes o cantidades imposibles','Movimientos con importe o puntos a cero, o negativos donde no tiene sentido. Corrígelos o elimínalos desde la ficha del cliente.',val);
+  add('fec','error','Fechas imposibles','Movimientos con fecha futura, anterior a 2020 o mal formada. Edita el movimiento desde la ficha del cliente.',fec);
+
+  // POR REVISAR
+  const huer=(db.clientes||[]).filter(c=>!c.en_rapel&&!c.en_puntos&&!c.en_bonus).map(c=>({key:`huer|${c.id}`,cliente:c.nombre,resumen:c.codigo_erp?'Código ERP '+pcEsc(c.codigo_erp):''}));
+  add('huer','revisar','Clientes que no aparecen en ningún panel','Existen en la base de datos pero no están en Rapel, Puntos ni Bonus, así que no se ven en la app. Suelen ser restos de altas o bajas antiguas.',huer);
+
+  const porCod={};
+  (db.clientes||[]).forEach(c=>{const k=normCode(c.codigo_erp);if(k)(porCod[k]=porCod[k]||[]).push(c);});
+  add('cod','revisar','Mismo código ERP en varios clientes','La importación mensual empareja por código ERP: si dos clientes lo comparten, los puntos irán a uno solo. Probablemente sea el mismo negocio duplicado (o un código mal escrito).',
+    Object.keys(porCod).filter(k=>porCod[k].length>1).map(k=>({key:`cod|${k}|${porCod[k].map(c=>c.id).sort().join(',')}`,cliente:porCod[k].map(c=>c.nombre).join('  ↔  '),resumen:'Código ERP '+pcEsc(k)})));
+
+  const cl=(db.clientes||[]).map(c=>({c,n:normalizeClienteNombre(stripLegalSuffix(c.nombre||''))})).filter(x=>x.n.length>=3);
+  const nom=[];
+  for(let i=0;i<cl.length&&nom.length<80;i++)for(let j=i+1;j<cl.length&&nom.length<80;j++){
+    const a=cl[i],b=cl[j]; if(!a.n||!b.n) continue;
+    const [s,l]=a.n.length<=b.n.length?[a.n,b.n]:[b.n,a.n];
+    if(a.n===b.n||(s.length>=6&&l.includes(s))){
+      const ca=normCode(a.c.codigo_erp),cb=normCode(b.c.codigo_erp);
+      if(ca&&ca===cb) continue; // ya sale en «Mismo código ERP»
+      nom.push({key:`nom|${[a.c.id,b.c.id].sort().join('|')}`,cliente:`${a.c.nombre}  ↔  ${b.c.nombre}`,resumen:ca&&cb?`Códigos ERP distintos (${pcEsc(ca)} y ${pcEsc(cb)}): probablemente son negocios distintos`:'Alguno no tiene código ERP: podrían ser el mismo negocio'});
+    }
+  }
+  add('nom','revisar','Nombres de cliente muy parecidos','Dos fichas con nombres casi iguales. Si son el mismo negocio, renómbralas o elimina la sobrante; si son distintos (p. ej. TURBOCAR y AUTOS TURBO), pulsa «Revisado».',nom);
+
+  const neg=[];
+  paneles.forEach(p=>lista(p).forEach(c=>{const s=stat(p,c).saldo;if(s<-0.004)neg.push({key:`neg|${p}|${c.id}|${movNum(s)}`,cliente:c.nombre,panel:p,resumen:'Saldo '+fmtV(p,s)});}));
+  add('neg','revisar','Saldos negativos','El cliente ha consumido o canjeado más de lo que tiene. Puede deberse a canjes por encima de lo ganado, abonos netos o un ingreso que falta. Si es correcto, márcalo; si el saldo cambia, volverá a avisar.',neg);
+
+  const tr=tramosImportados().sort((a,b)=>a.desde.localeCompare(b.desde)||a.hasta.localeCompare(b.hasta));
+  const lbl=t=>t.ref.startsWith('IMPORT-RANGO-')?`${fmtFecha(t.desde)} – ${fmtFecha(t.hasta)}`:`mes ${t.desde.slice(5,7)}/${t.desde.slice(0,4)}`;
+  const sol=[];
+  for(let i=0;i<tr.length;i++)for(let j=i+1;j<tr.length;j++) if(tr[i].desde<=tr[j].hasta&&tr[j].desde<=tr[i].hasta)
+    sol.push({key:`sol|${tr[i].ref}|${tr[j].ref}`,cliente:`${lbl(tr[i])}  ↔  ${lbl(tr[j])}`,resumen:'Los puntos de los días comunes se han sumado dos veces. Reimporta el periodo que falte con las fechas exactas.'});
+  add('sol','revisar','Importaciones con fechas solapadas','Dos importaciones de consumo cubren los mismos días, así que esos puntos pueden estar duplicados.',sol);
+
+  const cat=[];
+  db.puntos.forEach(c=>{
+    let mec=0,car=0;
+    (c.movimientos||[]).forEach(m=>{
+      if(m.tipo!=='GANADO') return;
+      const n=String(m.notas||''), g=re=>{let t=0;for(const x of n.matchAll(re))t+=Number(x[1]);return t;};
+      mec+=g(/Neum\.[12]ª:[^|=]*=(-?\d+)pts/g)+g(/Pastillas:[^|=]*=(-?\d+)pts/g)+g(/Alt\/Arr:[^|=]*=(-?\d+)pts/g);
+      car+=g(/Carrocería:[^|=]*=(-?\d+)pts/g);
+    });
+    if(c.puntos_mecanica===false&&mec>0) cat.push({key:`cat|${c.id}|mec|${mec}`,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin mecánica» pero tiene ${pts(mec)} de neumáticos, pastillas o alternadores`});
+    if(c.puntos_carroceria===false&&car>0) cat.push({key:`cat|${c.id}|car|${car}`,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin carrocería» pero tiene ${pts(car)} de carrocería`});
+  });
+  add('cat','revisar','Puntos de una categoría que el cliente no tiene','La clasificación Mecánica/Carrocería del cliente no coincide con los puntos que ya tiene. Si la clasificación estaba mal, corrígela (importando el maestro Millennium); si los puntos son anteriores a un cambio, márcalo como revisado.',cat);
+
+  add('sinerp','revisar','Clientes de Puntos sin código ERP','La importación mensual solo reconoce clientes por código ERP: un cliente sin código se vuelve a crear como nuevo cuando llegue su consumo. Añade el código (importando el maestro Millennium) o márcalo si no se importa.',
+    db.puntos.filter(c=>!normCode(c.codigo_erp)).map(c=>({key:`sinerp|${c.id}`,cliente:c.nombre,panel:'puntos'})));
+
+  // INFORMACIÓN (agrupado por cliente y panel)
+  const sf=[], sa=[];
+  paneles.forEach(p=>lista(p).forEach(c=>{
+    const ms=c.movimientos||[];
+    const nSf=ms.filter(m=>!m.fecha).length;
+    if(nSf) sf.push({key:`sf|${p}|${c.id}|${nSf}`,cliente:c.nombre,panel:p,resumen:`${nSf} movimiento${nSf>1?'s':''} sin fecha`});
+    const nSa=ms.filter(m=>{
+      if(m.tipo==='AJUSTE') return false;
+      if(p==='rapel') return !movAlb(m.albaran);
+      if(p==='puntos') return m.tipo==='CANJEADO'&&!movAlb(m.referencia);
+      return m.tipo==='GANADO'&&!movAlb(((String(m.notas||'').match(/ALB\.?\s*([^\s·]+)/i))||[])[1]);
+    }).length;
+    if(nSa) sa.push({key:`sa|${p}|${c.id}|${nSa}`,cliente:c.nombre,panel:p,resumen:`${nSa} movimiento${nSa>1?'s':''} sin albarán`});
+  }));
+  add('sf','info','Movimientos sin fecha','No cuentan en los cuadros mensuales (salen en «Otros»). Son habituales en cargas antiguas.',sf);
+  add('sa','info','Movimientos sin albarán','Rapel, canjes de Puntos y Bonus ganado sin nº de albarán: no se pueden comprobar contra el ERP ni detectar si están repetidos.',sa);
+  return F;
+}
+
+function diagContar(res,rev){
+  const n={error:0,revisar:0,info:0};
+  res.forEach(f=>f.items.forEach(i=>{if(!rev.has(i.key))n[f.nivel]++;}));
+  return n;
+}
+function renderDiagBadge(){
+  const el=document.getElementById('diagCount'); if(!el) return;
+  const n=diagContar(diagCalcular(),diagRevisados());
+  el.textContent=n.error?n.error:(n.revisar?n.revisar:'');
+  el.classList.toggle('warn',!n.error&&n.revisar>0);
+  const b=document.getElementById('diagBtn');
+  if(b) b.title='Diagnóstico de datos: '+(n.error+n.revisar+n.info?`${n.error} errores, ${n.revisar} por revisar, ${n.info} informativos`:'sin problemas');
+}
+
+function diagItemHtml(it,esRev){
+  const lineas=(it.lineas||[]).map(l=>`<div class="dg-line"><span>${l.html}</span>${l.del&&!esRev?`<button class="btn btn-danger btn-sm" data-act="del" data-p="${l.del.p}" data-c="${l.del.c}" data-m="${l.del.m}">🗑 Eliminar</button>`:''}</div>`).join('');
+  return `<div class="dg-item"><div class="dg-main"><div><b>${pcEsc(it.cliente)}</b>${it.panel?` <span class="tag tag-gray">${DIAG_PN[it.panel]}</span>`:''}</div>${it.resumen?`<div class="dg-sub">${it.resumen}</div>`:''}${it.sub?`<div class="dg-sub">${it.sub}</div>`:''}${lineas}</div><div class="dg-act"><button class="btn btn-ghost btn-sm" data-act="${esRev?'reabrir':'revisar'}" data-key="${encodeURIComponent(it.key)}">${esRev?'↺ Volver a avisar':'✓ Revisado'}</button></div></div>`;
+}
+function diagRender(){
+  const rev=diagRevisados(), res=diagCalcular();
+  const activos=[], hechos=[];
+  res.forEach(f=>{
+    const ia=f.items.filter(i=>!rev.has(i.key)), ih=f.items.filter(i=>rev.has(i.key));
+    if(ia.length) activos.push({...f,items:ia});
+    if(ih.length) hechos.push({...f,items:ih});
+  });
+  const n=diagContar(res,rev), nRev=hechos.reduce((a,f)=>a+f.items.length,0);
+  document.getElementById('diagSub').textContent=`Revisado a las ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})} con los datos cargados en tu pantalla · pulsa Actualizar para traer lo último de la base de datos`;
+  let h=`<div class="dg-sum">${DIAG_NIVELES.map(([k,t])=>`<span class="dg-chip ${k}"><b>${n[k]}</b>${t}</span>`).join('')}${nRev?`<span class="dg-chip"><b>${nRev}</b>Revisados</span>`:''}</div>`;
+  if(!activos.length) h+=`<div class="dg-ok"><b>✓ Todo en orden</b>No se ha detectado ningún duplicado ni incoherencia${nRev?` (hay ${nRev} marcados como revisados)`:''}.</div>`;
+  DIAG_NIVELES.forEach(([k,t,sub])=>{
+    const fs=activos.filter(f=>f.nivel===k); if(!fs.length) return;
+    h+=`<div class="dg-lvl-t">${t} · ${sub}</div>`+fs.map(f=>`<details class="dg-find ${k}"${k==='error'?' open':''}><summary>${pcEsc(f.titulo)}<span class="dg-pill">${f.items.length}</span></summary><div class="dg-ayuda">${f.ayuda}</div>${f.items.length>1?`<div class="dg-all"><button class="btn btn-ghost btn-sm" data-act="revisar-todos" data-f="${f.id}">✓ Marcar los ${f.items.length} como revisados</button></div>`:''}${f.items.map(i=>diagItemHtml(i,false)).join('')}</details>`).join('');
+  });
+  if(hechos.length) h+=`<div class="dg-lvl-t">Marcados como revisados (solo en este ordenador)</div><details class="dg-find"><summary>Ver los ${nRev} revisados<span class="dg-pill">${nRev}</span></summary>${hechos.map(f=>`<div class="dg-ayuda" style="padding-top:8px"><b>${pcEsc(f.titulo)}</b></div>${f.items.map(i=>diagItemHtml(i,true)).join('')}`).join('')}</details>`;
+  document.getElementById('diagBody').innerHTML=h;
+  renderDiagBadge();
+}
+function openDiag(){
+  if(!checkDesktop()) return;
+  diagRender();
+  document.getElementById('ovlDiag').classList.add('open');
+}
+async function diagActualizar(){ await load(); diagRender(); }
+
+async function diagEliminarMov(p,clienteId,movId){
+  if(!checkDesktop()) return;
+  const c=(db[DIAG_DB[p]]||[]).find(x=>x.id===clienteId);
+  const m=c&&(c.movimientos||[]).find(x=>x.id===movId); if(!m) return;
+  const v=Number(p==='puntos'?m.puntos:m.importe);
+  if(!confirm(`¿Eliminar este movimiento duplicado?\n\n${c.nombre} · ${DIAG_PN[p]}\n${m.tipo}${m.albaran&&movAlb(m.albaran)?' · albarán '+m.albaran:''}${m.referencia&&movAlb(m.referencia)?' · albarán '+m.referencia:''} · ${p==='rapel'?eur(v):pts(v)}${m.fecha?' · '+fmtFecha(m.fecha):''}\n\nSe conserva el primero registrado. Esta acción no se puede deshacer. (por: ${currentUserName()})`)) return;
+  setSaving();
+  const {error}=await sb.from(MOV_TABLA[p]).delete().eq('id',movId);
+  if(error){alert('Error: '+error.message);setError();return;}
+  c.movimientos=c.movimientos.filter(x=>x.id!==movId);
+  setSynced(); renderAll(); diagRender();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#diagBody [data-act]'); if(!b) return;
+  const act=b.dataset.act, rev=diagRevisados();
+  if(act==='del'){ diagEliminarMov(b.dataset.p,b.dataset.c,b.dataset.m); return; }
+  if(act==='revisar') rev.add(decodeURIComponent(b.dataset.key));
+  else if(act==='reabrir') rev.delete(decodeURIComponent(b.dataset.key));
+  else if(act==='revisar-todos'){
+    const f=diagCalcular().find(x=>x.id===b.dataset.f);
+    if(!f||!confirm(`¿Marcar los ${f.items.filter(i=>!rev.has(i.key)).length} avisos de «${f.titulo}» como revisados?\n\nDejarán de contar en el aviso rojo (solo en este ordenador).`)) return;
+    f.items.forEach(i=>rev.add(i.key));
+  }
+  diagGuardar(rev); diagRender();
+});
 
 // ══ UTILS ══
 function today(){return new Date().toISOString().slice(0,10);}
