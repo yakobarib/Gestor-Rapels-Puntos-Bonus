@@ -149,6 +149,13 @@
   .btn.btn-cierre:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
   #ovlCierre .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
   #cierreBtn:disabled{opacity:.4;cursor:not-allowed}
+  /* La ventana no hace scroll: solo la lista de clientes, que ocupa el hueco que quede (% y no vh, por el zoom de «Tamaño de letra») */
+  #ovlCierre .modal{display:flex;flex-direction:column;max-height:100%;padding:24px 28px}
+  #ovlCierre .modal>*{flex-shrink:0}
+  #ovlCierre #cierreBody{flex:0 1 auto;min-height:110px;overflow-y:auto}
+  #ovlCierre .modal-sub{margin-bottom:0}
+  #ovlCierre .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #ovlCierre .cierre-section:last-child{margin-bottom:0}
   .cierre-row.cerrado{cursor:default;opacity:.6}
   .cierre-row.cerrado .cierre-nombre{text-decoration:none}
   .cierre-resumen{margin-top:14px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:12px;line-height:1.6;color:var(--text-dim)}
@@ -1175,6 +1182,15 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.58</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>La ventana de Cierre Año ya no tiene scroll: solo se desplaza la lista de clientes. El ejercicio y la fecha van en la misma fila</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.57</span>
@@ -2268,7 +2284,7 @@
         <input type="date" id="cierreFecha">
       </div>
     </div>
-    <div id="cierreBody" style="margin-top:16px;max-height:42vh;overflow-y:auto"></div>
+    <div id="cierreBody" style="margin-top:12px"></div>
     <div id="cierreResumen" class="cierre-resumen"></div>
     <div class="form-group" style="margin-top:12px">
       <label>Para confirmar, escribe <strong>CERRAR</strong></label>
@@ -2700,7 +2716,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.57';
+const APP_VERSION = 'v4.58';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
