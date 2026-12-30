@@ -178,7 +178,7 @@ Las páginas de impresión incluyen "galletas" (stat cards) de resumen al inicio
 
 ### Unir fichas (v4.62)
 - Botón «⇄ Unir fichas» en los avisos `nom` y `cod` (`unirAbrir/unirElegir/unirEjecutar`, modal `#ovlUnir`). Relee de Supabase, actualiza la ficha que se conserva (paneles, clasificación, bloqueo, rastro `FICHA UNIDA` en `notas`), cambia `cliente_id` de los movimientos, **comprueba que la otra ficha quedó vacía** antes de borrarla y renombra `consumo_anual` (se enlaza por nombre). No es atómico, pero repetirlo completa una unión a medias.
-- Ojo: `saveRenombrar()` y «Corregir datos» **no** renombran `consumo_anual`.
+- Todo cambio de nombre (renombrar, «Corregir datos», maestro Millennium, unir fichas) pasa por `renombrarConsumo(ids, viejo, nuevo)` (v4.63), porque `consumo_anual` se enlaza por nombre. Si se añade otro sitio que renombre, debe llamarlo.
 
 ## Cierre de Año — uno por sistema (v4.56)
 - **Tres cierres independientes**: botón "Cierre Año" (`edit-only`, `.btn-cierre`: neutro, rojo al pasar el ratón) como **último** de la barra de acciones de cada panel (Rapel, Puntos, Bonus), después de Imprimir (v4.57: a petición del usuario, para no pulsarlo por error) → `openCierre('rapel'|'puntos'|'bonus')`. **Ya no hay botón global en la cabecera.** Un solo modal `#ovlCierre` parametrizado por `CIERRE_CFG[sistema]` (`lista`, `tabla`, `stats`, `fmt`); la variable `cierreSis` dice cuál está abierto.

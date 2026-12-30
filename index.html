@@ -1196,6 +1196,15 @@
       <div class="help-ver">
         <div class="help-ver-item">
           <div class="help-ver-head">
+            <span class="help-ver-num">v4.63</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Al cambiar el nombre de un cliente ya no se pierde su consumo de años anteriores en «Evolución de Consumo»</li>
+          </ul>
+        </div>
+        <div class="help-ver-item">
+          <div class="help-ver-head">
             <span class="help-ver-num">v4.62</span>
             <span class="help-ver-date">Diciembre 2026</span>
           </div>
@@ -2820,7 +2829,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.62';
+const APP_VERSION = 'v4.63';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3600,13 +3609,27 @@ function openRenombrar(tipo) {
   document.getElementById('rnNombre').value = c.nombre;
   document.getElementById('ovlRenombrar').classList.add('open');
 }
+// consumo_anual se enlaza por NOMBRE: al cambiar el de un cliente hay que llevar sus años anteriores al nuevo.
+// No toca nada si otro cliente usa el nombre viejo, ni pisa un año que ya exista con el nombre nuevo.
+async function renombrarConsumo(ids, viejo, nuevo) {
+  if (!viejo || viejo===nuevo || (db.clientes||[]).some(c=>!ids.includes(c.id) && c.nombre===viejo)) return;
+  const anos = new Set(db.consumo.filter(x=>x.nombre===nuevo).map(x=>x.año));
+  for (const fila of db.consumo.filter(x=>x.nombre===viejo && !anos.has(x.año))) {
+    const { error } = await sb.from('consumo_anual').update({ nombre: nuevo }).eq('id', fila.id);
+    if (error) alert('El cambio de nombre se ha guardado, pero no se ha podido traspasar el consumo de '+fila.año+': '+error.message);
+    else { fila.nombre = nuevo; anos.add(fila.año); }
+  }
+}
+
 async function saveRenombrar() {
   if (!renombrarMode) return;
   const nuevoNombre = document.getElementById('rnNombre').value.trim().toUpperCase();
   if (!nuevoNombre) { alert('Introduce un nombre'); return; }
   setSaving();
+  const nombreViejo = db.clientes.find(x=>x.id===renombrarMode.clienteId)?.nombre;
   const { error } = await sb.from('clientes').update({ nombre: nuevoNombre }).eq('id', renombrarMode.clienteId);
   if (error) { alert('Error: '+error.message); setError(); return; }
+  await renombrarConsumo([renombrarMode.clienteId], nombreViejo, nuevoNombre);
   [db.rapels, db.puntos, db.bonus, db.clientes].forEach(list => {
     const c = list.find(x=>x.id===renombrarMode.clienteId);
     if (c) c.nombre = nuevoNombre;
@@ -5801,8 +5824,11 @@ async function confirmImportMillennium() {
       db.puntos.push({ ...data[0], movimientos:[] });
       creados++;
     } else {
+      const previo = db.clientes.find(x=>String(x.id)===String(r.clienteId));
+      const nombreViejo = previo?.nombre;
       const { error } = await sb.from('clientes').update({ nombre: r.nombre, puntos_mecanica: r.mecanica, puntos_carroceria: r.carroceria }).eq('id', r.clienteId);
       if (error) throw error;
+      if (previo) await renombrarConsumo([previo.id], nombreViejo, r.nombre);
       [db.rapels, db.puntos, db.bonus, db.clientes].forEach(list => {
         const c = list.find(x=>String(x.id)===String(r.clienteId));
         if (c) { c.nombre = r.nombre; c.puntos_mecanica = r.mecanica; c.puntos_carroceria = r.carroceria; }
@@ -6894,8 +6920,10 @@ async function diagGuardarDatos(){
   const nuevos=[...document.querySelectorAll('#dcPanelRow input:checked')].map(i=>i.dataset.panel);
   nuevos.forEach(p=>upd['en_'+p]=true);
   setSaving();
+  const nombreViejo=c.nombre;
   const {error}=await sb.from('clientes').update(upd).eq('id',id);
   if(error){alert('Error: '+error.message);setError();return;}
+  await renombrarConsumo([id],nombreViejo,nombre);
   [db.rapels,db.puntos,db.bonus,db.clientes].forEach(l=>{const x=l.find(y=>y.id===id);if(x)Object.assign(x,upd);});
   nuevos.forEach(p=>db[DIAG_DB[p]].push({...c,movimientos:[]}));
   [db.rapels,db.puntos,db.bonus,db.clientes].forEach(l=>l.sort((a,b)=>a.nombre.localeCompare(b.nombre)));
@@ -6977,16 +7005,7 @@ async function unirEjecutar(){
     if(restos.some(unirTotal)) throw new Error('quedan movimientos sin traspasar');
     for(const c of otras){ r=await sb.from('clientes').delete().eq('id',c.id); if(r.error) throw r.error; }
     // El consumo de años anteriores se guarda por nombre: hay que llevarlo al nombre final
-    const otrosNombres=new Set((db.clientes||[]).filter(c=>!ids.includes(c.id)).map(c=>c.nombre));
-    const anos=new Set(db.consumo.filter(x=>x.nombre===nombre).map(x=>x.año));
-    for(const viejo of todas.map(c=>c.nombre)){
-      if(viejo===nombre||otrosNombres.has(viejo)) continue;
-      for(const fila of db.consumo.filter(x=>x.nombre===viejo&&!anos.has(x.año))){
-        r=await sb.from('consumo_anual').update({nombre}).eq('id',fila.id);
-        if(r.error) alert('Las fichas se han unido, pero no se ha podido traspasar el consumo de '+fila.año+': '+r.error.message);
-        else anos.add(fila.año);
-      }
-    }
+    for(const viejo of todas.map(c=>c.nombre)) await renombrarConsumo(ids,viejo,nombre);
     closeOverlay('ovlUnir');
   }catch(e){
     closeOverlay('ovlUnir'); setError();
