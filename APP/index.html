@@ -348,6 +348,11 @@
   .dg-main{flex:1;min-width:0}
   .dg-sub{color:var(--text-dim);font-family:var(--font-mono);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
   .dg-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:11px;font-family:var(--font-mono)}
+  .un-op{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px;color:var(--text)}
+  .un-op.sel{border-color:var(--accent,var(--neg))}
+  .un-op input{width:auto;flex:none;margin-top:2px}
+  .un-op small{display:block;color:var(--text-dim);font-size:11px;margin-top:2px}
+  .un-res{margin-top:12px;font-size:12px;line-height:1.6;color:var(--text-dim)}
   .dg-ok{text-align:center;padding:28px 10px;color:var(--text-dim);font-size:13px}
   .dg-ok b{display:block;color:var(--green);font-size:16px;margin-bottom:4px}
   .qa-line{display:flex;gap:8px;margin-bottom:8px;align-items:center}
@@ -1101,6 +1106,7 @@
           <li><strong>✓ Revisado</strong> oculta un aviso que sabes que es correcto; se guarda en ese ordenador y puede reactivarse abajo, en «Marcados como revisados». Si el dato cambia (p. ej. otro saldo), vuelve a avisar.</li>
           <li>Revisa lo que hay cargado en tu pantalla; pulsa <strong>↻ Actualizar</strong> para traer lo último de la base de datos.</li>
           <li><strong>Corregir desde el propio aviso:</strong> <strong>✎ Corregir</strong> abre el movimiento (para añadir la fecha, el albarán, etc.); <strong>✎ Corregir datos</strong> abre el nombre, código ERP y clasificación del cliente. Al guardar vuelves al Diagnóstico donde estabas. <strong>Abrir ficha</strong> te lleva al cliente y aparece el botón <strong>«← Volver al Diagnóstico»</strong>.</li>
+          <li><strong>⇄ Unir fichas</strong> (en «Nombres muy parecidos» y «Mismo código ERP»): cuando un mismo taller tiene dos fichas (p. ej. un nombre en Rapel y otro en Puntos), eliges cuál se conserva, el nombre y el código. Los movimientos de la otra pasan a ella y la sobrante se elimina. <strong>No se puede deshacer.</strong></li>
         </ul>
       </div>
       <div class="help-section">
@@ -1188,6 +1194,15 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.62</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li>Diagnóstico: nuevo botón «Unir fichas» para juntar en una sola las dos fichas de un mismo cliente</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.61</span>
@@ -2433,6 +2448,23 @@
     </div>
   </div>
 </div>
+<!-- DIAGNÓSTICO: unir dos fichas del mismo cliente -->
+<div class="overlay" id="ovlUnir">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">⇄ Unir fichas</div>
+    <div class="modal-sub">Los movimientos se juntan en una sola ficha y la otra se elimina</div>
+    <div class="fg" style="margin-top:16px">
+      <div class="fgr full"><label>Ficha que se conserva</label><div id="unFichas"></div></div>
+      <div class="fgr full"><label>Nombre final *</label><input type="text" id="unNombre"></div>
+      <div class="fgr full"><label>Código ERP</label><input type="text" id="unCodigo" placeholder="SIN CÓDIGO"></div>
+    </div>
+    <div id="unResumen" class="un-res"></div>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-ghost" onclick="closeOverlay('ovlUnir')">Cancelar</button>
+      <button class="btn btn-primary" id="unBtn" onclick="unirEjecutar()">⇄ Unir fichas</button>
+    </div>
+  </div>
+</div>
 <button class="btn btn-primary" id="diagVolver" onclick="diagVolver()" hidden>← Volver al Diagnóstico</button>
 
 <!-- AVISO DE MOVIMIENTO DUPLICADO (se abre encima de cualquier otro modal) -->
@@ -2788,7 +2820,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.61';
+const APP_VERSION = 'v4.62';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -6658,7 +6690,7 @@ function diagCalcular(){
 
   const porCod={};
   (db.clientes||[]).forEach(c=>{const k=normCode(c.codigo_erp);if(k)(porCod[k]=porCod[k]||[]).push(c);});
-  add('cod','revisar','Mismo código ERP en varios clientes','La importación mensual empareja por código ERP: si dos clientes lo comparten, los puntos irán a uno solo. Probablemente sea el mismo negocio duplicado (o un código mal escrito).',
+  add('cod','revisar','Mismo código ERP en varios clientes','La importación mensual empareja por código ERP: si dos clientes lo comparten, los puntos irán a uno solo. Si es el mismo negocio duplicado, pulsa «Unir fichas»; si no, corrige el código mal escrito.',
     Object.keys(porCod).filter(k=>porCod[k].length>1).map(k=>({key:`cod|${k}|${porCod[k].map(c=>c.id).sort().join(',')}`,clientes:porCod[k].map(c=>c.id),datos:true,cliente:porCod[k].map(c=>c.nombre).join('  ↔  '),resumen:'Código ERP '+pcEsc(k)})));
 
   const cl=(db.clientes||[]).map(c=>({c,n:normalizeClienteNombre(stripLegalSuffix(c.nombre||''))})).filter(x=>x.n.length>=3);
@@ -6672,7 +6704,7 @@ function diagCalcular(){
       nom.push({key:`nom|${[a.c.id,b.c.id].sort().join('|')}`,clientes:[a.c.id,b.c.id],datos:true,cliente:`${a.c.nombre}  ↔  ${b.c.nombre}`,resumen:ca&&cb?`Códigos ERP distintos (${pcEsc(ca)} y ${pcEsc(cb)}): probablemente son negocios distintos`:'Alguno no tiene código ERP: podrían ser el mismo negocio'});
     }
   }
-  add('nom','revisar','Nombres de cliente muy parecidos','Dos fichas con nombres casi iguales. Si son el mismo negocio, renómbralas o elimina la sobrante; si son distintos (p. ej. TURBOCAR y AUTOS TURBO), pulsa «Revisado».',nom);
+  add('nom','revisar','Nombres de cliente muy parecidos','Dos fichas con nombres casi iguales. Si son el mismo negocio, pulsa «Unir fichas»; si son distintos (p. ej. TURBOCAR y AUTOS TURBO), pulsa «Revisado».',nom);
 
   const neg=[];
   paneles.forEach(p=>lista(p).forEach(c=>{const s=stat(p,c).saldo;if(s<-0.004)neg.push({key:`neg|${p}|${c.id}|${movNum(s)}`,clientes:[c.id],cliente:c.nombre,panel:p,resumen:'Saldo '+fmtV(p,s)});}));
@@ -6758,6 +6790,7 @@ function diagItemHtml(it,esRev){
     });
     if(it.mov) acciones+=diagBtnAct('edit',`data-p="${it.mov.p}" data-c="${it.mov.c}" data-m="${it.mov.m}"`,'✎ Corregir');
     if(it.ir) acciones+=diagBtnAct('ir',`data-p="${it.ir}"`,'Ir a '+DIAG_PN[it.ir]);
+    if(varios&&it.datos) acciones+=diagBtnAct('unir',`data-ids="${it.clientes.join(',')}"`,'⇄ Unir fichas');
   }
   acciones+=diagBtnAct(esRev?'reabrir':'revisar',`data-key="${encodeURIComponent(it.key)}"`,esRev?'↺ Volver a avisar':'✓ Revisado');
   return `<div class="dg-item"><div class="dg-head"><div class="dg-main"><div><b>${pcEsc(it.cliente)}</b>${it.panel?` <span class="tag tag-gray">${DIAG_PN[it.panel]}</span>`:''}</div>${it.resumen?`<div class="dg-sub">${it.resumen}</div>`:''}${it.sub?`<div class="dg-sub">${it.sub}</div>`:''}</div><div class="dg-btns">${acciones}</div></div>${lineas}${filas}</div>`;
@@ -6851,7 +6884,7 @@ async function diagGuardarDatos(){
   if(!nombre){alert('Introduce un nombre');return;}
   const codigo=normCode(document.getElementById('dcCodigo').value.trim())||null;
   const otro=codigo&&db.clientes.find(x=>x.id!==id&&normCode(x.codigo_erp)===codigo);
-  if(otro&&!confirm(`El código ERP ${codigo} ya lo tiene ${otro.nombre}.\n\nLa importación mensual solo podrá asignar los puntos a uno de los dos. ¿Guardar igualmente?`)) return;
+  if(otro&&!confirm(`El código ERP ${codigo} ya lo tiene ${otro.nombre}.\n\nLa importación mensual solo podrá asignar los puntos a uno de los dos. Si son el mismo negocio, cancela y usa «Unir fichas».\n\n¿Guardar igualmente?`)) return;
   const upd={nombre,codigo_erp:codigo};
   if(c.en_puntos){
     const t=document.getElementById('dcTipo').value;
@@ -6869,6 +6902,101 @@ async function diagGuardarDatos(){
   setSynced();
   diagCerrarEdicion('ovlDiagCli');
 }
+// ── Unir dos (o más) fichas del mismo cliente ──
+// No es atómico (varias peticiones): el orden garantiza que, si algo falla a medias, no se pierde nada
+// (la ficha sobrante solo se borra cuando se comprueba que ya no tiene movimientos) y basta con repetir la unión.
+const UNIR_SEL='*, movimientos_rapel(*), movimientos_puntos(*), movimientos_bonus(*)';
+const UNIR_P=['rapel','puntos','bonus'];
+let unirFichas=[], _unirBusy=false;
+const unirMovs=(c,p)=>c['movimientos_'+p]||[];
+const unirTotal=c=>UNIR_P.reduce((a,p)=>a+unirMovs(c,p).length,0);
+function unirDetalle(c){
+  const t=UNIR_P.filter(p=>c['en_'+p]||unirMovs(c,p).length).map(p=>`${DIAG_PN[p]}: ${unirMovs(c,p).length} mov.`);
+  return t.join(' · ')||'Sin paneles ni movimientos';
+}
+async function unirLeer(ids){
+  const {data,error}=await sb.from('clientes').select(UNIR_SEL).in('id',ids);
+  if(error) throw error;
+  return data||[];
+}
+async function unirAbrir(ids){
+  if(!checkDesktop()) return;
+  try{ unirFichas=await unirLeer(ids); }catch(e){ alert('No se han podido leer las fichas: '+e.message); return; }
+  if(unirFichas.length<2){ alert('Alguna de estas fichas ya no existe. Se actualizan los datos.'); await diagActualizar(); return; }
+  // Por defecto se conserva la que tiene código ERP y, a igualdad, la que más movimientos tiene
+  unirFichas.sort((a,b)=>(normCode(b.codigo_erp)?1:0)-(normCode(a.codigo_erp)?1:0)||unirTotal(b)-unirTotal(a));
+  document.getElementById('unFichas').innerHTML=unirFichas.map((c,i)=>`<label class="un-op"><input type="radio" name="unKeep" value="${c.id}"${i?'':' checked'} onchange="unirElegir()"><span><b>${pcEsc(c.nombre)}</b>${c.codigo_erp?' · cód. '+pcEsc(c.codigo_erp):''}<small>${unirDetalle(c)}</small></span></label>`).join('');
+  unirElegir();
+  document.getElementById('ovlUnir').classList.add('open','dg-front');
+}
+function unirPartes(){
+  const id=document.querySelector('#unFichas input:checked')?.value;
+  const queda=unirFichas.find(c=>c.id===id);
+  return {queda, fuera:unirFichas.filter(c=>c!==queda)};
+}
+function unirElegir(){
+  const {queda,fuera}=unirPartes(); if(!queda) return;
+  document.querySelectorAll('#unFichas .un-op').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+  document.getElementById('unNombre').value=queda.nombre||'';
+  document.getElementById('unCodigo').value=queda.codigo_erp||fuera.map(c=>c.codigo_erp).find(Boolean)||'';
+  const mueve=UNIR_P.map(p=>[p,fuera.reduce((a,c)=>a+unirMovs(c,p).length,0)]).filter(x=>x[1]).map(([p,n])=>`${n} de ${DIAG_PN[p]}`);
+  // La misma importación en las dos fichas: al juntarlas quedarían dos movimientos del mismo periodo
+  const refs=c=>unirMovs(c,'puntos').map(m=>String(m.referencia||'')).filter(r=>r.startsWith('IMPORT-'));
+  const comunes=[...new Set(fuera.flatMap(refs).filter(r=>refs(queda).includes(r)))];
+  document.getElementById('unResumen').innerHTML=
+    `Se traspasan: <b>${mueve.join(', ')||'ningún movimiento'}</b>, sin cambiar importes ni fechas.<br>Se elimina la ficha: <b>${fuera.map(c=>pcEsc(c.nombre)).join(', ')}</b>.`+
+    (comunes.length?`<br><span style="color:var(--neg)">⚠ Las dos fichas tienen la misma importación (${pcEsc(comunes.join(', '))}): comprueba después que esos puntos no estén repetidos.</span>`:'');
+}
+async function unirEjecutar(){
+  if(_unirBusy) return;
+  const {queda,fuera}=unirPartes(); if(!queda||!fuera.length) return;
+  const nombre=document.getElementById('unNombre').value.trim().toUpperCase();
+  if(!nombre){ alert('Introduce un nombre'); return; }
+  const codigo=normCode(document.getElementById('unCodigo').value.trim())||null;
+  const nombresFuera=fuera.map(c=>c.nombre);
+  if(!confirm(`¿Unir las fichas?\n\nSe conserva: ${nombre}${codigo?' (cód. '+codigo+')':''}\nSe elimina: ${nombresFuera.join(', ')}\n\nSus movimientos pasan a la ficha que se conserva. Esta acción no se puede deshacer.`)) return;
+  _unirBusy=true; document.getElementById('unBtn').disabled=true; setSaving();
+  try{
+    const ids=unirFichas.map(c=>c.id), ahora=await unirLeer(ids);
+    if(ahora.length!==ids.length) throw new Error('alguna de las fichas ya no existe');
+    const k=ahora.find(c=>c.id===queda.id), otras=ahora.filter(c=>c.id!==queda.id), todas=[k,...otras];
+    const upd={nombre,codigo_erp:codigo};
+    UNIR_P.forEach(p=>upd['en_'+p]=todas.some(c=>c['en_'+p]||unirMovs(c,p).length));
+    // La clasificación Mecánica/Carrocería es la de la ficha que estaba en Puntos (manda la que se conserva)
+    const dePuntos=todas.find(c=>c.en_puntos);
+    if(dePuntos){ upd.puntos_mecanica=dePuntos.puntos_mecanica!==false; upd.puntos_carroceria=dePuntos.puntos_carroceria!==false; }
+    const bloq=todas.find(c=>parseBloq(c.bloqueo).bloqueado); if(bloq) upd.bloqueo=bloq.bloqueo;
+    const ejercicio=k.ejercicio||otras.map(c=>c.ejercicio).find(Boolean); if(ejercicio) upd.ejercicio=ejercicio;
+    upd.notas=[...todas.map(c=>c.notas).filter(Boolean),`FICHA UNIDA: ${otras.map(c=>c.nombre+(c.codigo_erp?' (CÓD. '+c.codigo_erp+')':'')).join(', ')} · ${fmtFecha(today())} · ${currentUserName()}`].join(' | ');
+    let r=await sb.from('clientes').update(upd).eq('id',k.id); if(r.error) throw r.error;
+    for(const c of otras) for(const p of UNIR_P){
+      if(!unirMovs(c,p).length) continue;
+      r=await sb.from(MOV_TABLA[p]).update({cliente_id:k.id}).eq('cliente_id',c.id); if(r.error) throw r.error;
+    }
+    const restos=await unirLeer(otras.map(c=>c.id));
+    if(restos.some(unirTotal)) throw new Error('quedan movimientos sin traspasar');
+    for(const c of otras){ r=await sb.from('clientes').delete().eq('id',c.id); if(r.error) throw r.error; }
+    // El consumo de años anteriores se guarda por nombre: hay que llevarlo al nombre final
+    const otrosNombres=new Set((db.clientes||[]).filter(c=>!ids.includes(c.id)).map(c=>c.nombre));
+    const anos=new Set(db.consumo.filter(x=>x.nombre===nombre).map(x=>x.año));
+    for(const viejo of todas.map(c=>c.nombre)){
+      if(viejo===nombre||otrosNombres.has(viejo)) continue;
+      for(const fila of db.consumo.filter(x=>x.nombre===viejo&&!anos.has(x.año))){
+        r=await sb.from('consumo_anual').update({nombre}).eq('id',fila.id);
+        if(r.error) alert('Las fichas se han unido, pero no se ha podido traspasar el consumo de '+fila.año+': '+r.error.message);
+        else anos.add(fila.año);
+      }
+    }
+    closeOverlay('ovlUnir');
+  }catch(e){
+    closeOverlay('ovlUnir'); setError();
+    alert('No se ha podido completar la unión: '+e.message+'\n\nNo se ha perdido ningún movimiento. Revisa el aviso y vuelve a pulsar «Unir fichas».');
+  }finally{
+    _unirBusy=false; document.getElementById('unBtn').disabled=false;
+    await diagActualizar();
+  }
+}
+
 document.addEventListener('click',e=>{
   const b=e.target.closest('#diagBody [data-act]'); if(!b) return;
   const act=b.dataset.act, rev=diagRevisados();
@@ -6877,6 +7005,7 @@ document.addEventListener('click',e=>{
   if(act==='datos'){ diagDatos(b.dataset.c); return; }
   if(act==='ficha'){ diagVerFicha(b.dataset.p,b.dataset.c); return; }
   if(act==='ir'){ diagIr(b.dataset.p); return; }
+  if(act==='unir'){ unirAbrir(b.dataset.ids.split(',')); return; }
   if(act==='revisar') rev.add(decodeURIComponent(b.dataset.key));
   else if(act==='reabrir') rev.delete(decodeURIComponent(b.dataset.key));
   else if(act==='revisar-todos'){

@@ -176,6 +176,10 @@ Las páginas de impresión incluyen "galletas" (stat cards) de resumen al inicio
 - **Bug corregido**: había dos elementos con `id="ovlEditMov"` (edición desde el cajón de Puntos y el selector del botón «Editar»), así que «Editar» abría el formulario equivocado. El selector es ahora `#ovlEditMovSel`. No repetir ids.
 - Los formularios de Puntos y Bonus admiten ya tipo AJUSTE (0 o negativo) y los abonos negativos de Puntos (`cantidadValida()`).
 
+### Unir fichas (v4.62)
+- Botón «⇄ Unir fichas» en los avisos `nom` y `cod` (`unirAbrir/unirElegir/unirEjecutar`, modal `#ovlUnir`). Relee de Supabase, actualiza la ficha que se conserva (paneles, clasificación, bloqueo, rastro `FICHA UNIDA` en `notas`), cambia `cliente_id` de los movimientos, **comprueba que la otra ficha quedó vacía** antes de borrarla y renombra `consumo_anual` (se enlaza por nombre). No es atómico, pero repetirlo completa una unión a medias.
+- Ojo: `saveRenombrar()` y «Corregir datos» **no** renombran `consumo_anual`.
+
 ## Cierre de Año — uno por sistema (v4.56)
 - **Tres cierres independientes**: botón "Cierre Año" (`edit-only`, `.btn-cierre`: neutro, rojo al pasar el ratón) como **último** de la barra de acciones de cada panel (Rapel, Puntos, Bonus), después de Imprimir (v4.57: a petición del usuario, para no pulsarlo por error) → `openCierre('rapel'|'puntos'|'bonus')`. **Ya no hay botón global en la cabecera.** Un solo modal `#ovlCierre` parametrizado por `CIERRE_CFG[sistema]` (`lista`, `tabla`, `stats`, `fmt`); la variable `cierreSis` dice cuál está abierto.
 - El modal no hace scroll (v4.58): `#ovlCierre .modal` es flex en columna con `max-height:100%` (no `vh`, por el zoom) y solo `#cierreBody` (la lista) se desplaza.
