@@ -171,6 +171,11 @@ Las páginas de impresión incluyen "galletas" (stat cards) de resumen al inicio
 - "Revisado" se guarda en `localStorage` (`ri_rp_diag_revisados`, **por navegador**, no compartido entre compañeros; hacerlo compartido exigiría una tabla en Supabase). La clave de cada aviso incluye el dato que lo provoca (p. ej. el saldo, los ids de los movimientos), así que si cambia vuelve a avisar. Delegación de clics en `#diagBody [data-act]` (`del`, `revisar`, `revisar-todos`, `reabrir`).
 - Ampliar: añadir un `add(id, nivel, titulo, ayuda, items)` en `diagCalcular()`; cada `item` necesita una `key` estable.
 
+### Accesos directos para corregir (v4.60)
+- Cada aviso lleva botones: **✎ Corregir** (`diagCorregirMov`: abre `editRMov/editPMov/editBMov` encima del Diagnóstico con la clase `dg-front`, z-index 240; los `saveEdit*Mov` llaman a `diagCerrarEdicion()` y vuelven a la lista sin abrir el cajón), **✎ Corregir datos** (`#ovlDiagCli`: nombre, código ERP, mecánica/carrocería y, si no está en ningún panel, añadirlo), **Abrir ficha** (`diagVerFicha`, con botón flotante `#diagVolver`) e **Ir a Puntos** (importaciones solapadas). `sf`/`sa` listan cada movimiento. `diagRender()` conserva apartados desplegados y scroll (`details[data-f]`). Esc con una corrección abierta solo cierra esa.
+- **Bug corregido**: había dos elementos con `id="ovlEditMov"` (edición desde el cajón de Puntos y el selector del botón «Editar»), así que «Editar» abría el formulario equivocado. El selector es ahora `#ovlEditMovSel`. No repetir ids.
+- Los formularios de Puntos y Bonus admiten ya tipo AJUSTE (0 o negativo) y los abonos negativos de Puntos (`cantidadValida()`).
+
 ## Cierre de Año — uno por sistema (v4.56)
 - **Tres cierres independientes**: botón "Cierre Año" (`edit-only`, `.btn-cierre`: neutro, rojo al pasar el ratón) como **último** de la barra de acciones de cada panel (Rapel, Puntos, Bonus), después de Imprimir (v4.57: a petición del usuario, para no pulsarlo por error) → `openCierre('rapel'|'puntos'|'bonus')`. **Ya no hay botón global en la cabecera.** Un solo modal `#ovlCierre` parametrizado por `CIERRE_CFG[sistema]` (`lista`, `tabla`, `stats`, `fmt`); la variable `cierreSis` dice cuál está abierto.
 - El modal no hace scroll (v4.58): `#ovlCierre .modal` es flex en columna con `max-height:100%` (no `vh`, por el zoom) y solo `#cierreBody` (la lista) se desplaza.

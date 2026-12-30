@@ -323,6 +323,11 @@
   /* Diagnóstico de datos */
   #diagCount[hidden]{display:none}
   .dg-modal{max-width:940px}
+  .overlay.dg-front{z-index:240}
+  .dg-btns{display:inline-flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .dg-acc{display:flex;justify-content:flex-start;margin-top:6px}
+  #diagVolver{position:fixed;left:16px;bottom:16px;z-index:170;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  #diagVolver[hidden]{display:none}
   .dg-sum{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
   .dg-chip{font-family:var(--font-mono);font-size:11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text-dim);padding:6px 12px}
   .dg-chip b{color:var(--text);font-size:13px;margin-right:4px}
@@ -1095,6 +1100,7 @@
           <li><strong>Información</strong>: movimientos sin fecha o sin albarán (habituales en cargas antiguas).</li>
           <li><strong>✓ Revisado</strong> oculta un aviso que sabes que es correcto; se guarda en ese ordenador y puede reactivarse abajo, en «Marcados como revisados». Si el dato cambia (p. ej. otro saldo), vuelve a avisar.</li>
           <li>Revisa lo que hay cargado en tu pantalla; pulsa <strong>↻ Actualizar</strong> para traer lo último de la base de datos.</li>
+          <li><strong>Corregir desde el propio aviso:</strong> <strong>✎ Corregir</strong> abre el movimiento (para añadir la fecha, el albarán, etc.); <strong>✎ Corregir datos</strong> abre el nombre, código ERP y clasificación del cliente. Al guardar vuelves al Diagnóstico donde estabas. <strong>Abrir ficha</strong> te lleva al cliente y aparece el botón <strong>«← Volver al Diagnóstico»</strong>.</li>
         </ul>
       </div>
       <div class="help-section">
@@ -1182,6 +1188,18 @@
     <!-- VERSIONES -->
     <div class="help-body" id="help-versiones" style="display:none">
       <div class="help-ver">
+        <div class="help-ver-item">
+          <div class="help-ver-head">
+            <span class="help-ver-num">v4.60</span>
+            <span class="help-ver-date">Diciembre 2026</span>
+          </div>
+          <ul class="help-ver-list">
+            <li><strong>El Diagnóstico lleva directamente a corregir</strong>: botones para editar el movimiento (fecha, albarán…), los datos del cliente o abrir su ficha, y volver a la lista donde estabas</li>
+            <li>Los movimientos sin fecha y sin albarán se listan uno a uno</li>
+            <li>Ya se pueden editar los ajustes y abonos de Puntos y Bonus</li>
+            <li>Corregido el botón <strong>Editar</strong> de Puntos y Bonus, que abría un formulario vacío</li>
+          </ul>
+        </div>
         <div class="help-ver-item">
           <div class="help-ver-head">
             <span class="help-ver-num">v4.59</span>
@@ -1920,6 +1938,7 @@
         <select id="emTipo">
           <option value="GANADO">Ganado — Puntos por compra</option>
           <option value="CANJEADO">Canjeado — Canje por catálogo</option>
+          <option value="AJUSTE">Ajuste especial</option>
         </select>
       </div>
       <div class="fgr">
@@ -1997,6 +2016,7 @@
         <select id="ebTipo">
           <option value="GANADO">Ganado — Bonus por fidelidad</option>
           <option value="CANJEADO">Canjeado — Descuento en compra</option>
+          <option value="AJUSTE">Ajuste especial</option>
         </select>
       </div>
       <div class="fgr">
@@ -2373,6 +2393,39 @@
   </div>
 </div>
 
+<!-- DIAGNÓSTICO: corregir datos del cliente -->
+<div class="overlay" id="ovlDiagCli">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">Corregir datos del cliente</div>
+    <div class="modal-sub">Se actualiza en todos los paneles donde aparezca</div>
+    <input type="hidden" id="dcId">
+    <div class="fg" style="margin-top:16px">
+      <div class="fgr full"><label>Nombre *</label><input type="text" id="dcNombre"></div>
+      <div class="fgr full"><label>Código ERP</label><input type="text" id="dcCodigo" placeholder="SIN CÓDIGO"></div>
+      <div class="fgr full" id="dcTipoRow"><label>Puntos que acumula</label>
+        <select id="dcTipo">
+          <option value="ambos">Mecánica y carrocería</option>
+          <option value="mec">Solo mecánica</option>
+          <option value="car">Solo carrocería</option>
+          <option value="nada">Ninguno</option>
+        </select>
+      </div>
+      <div class="fgr full" id="dcPanelRow"><label>Añadir a los paneles</label>
+        <div style="display:flex;gap:16px">
+          <label><input type="checkbox" data-panel="rapel"> Rapel</label>
+          <label><input type="checkbox" data-panel="puntos"> Puntos</label>
+          <label><input type="checkbox" data-panel="bonus"> Bonus</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:24px">
+      <button class="btn btn-ghost" onclick="closeOverlay('ovlDiagCli')">Cancelar</button>
+      <button class="btn btn-primary" onclick="diagGuardarDatos()">✓ Guardar</button>
+    </div>
+  </div>
+</div>
+<button class="btn btn-primary" id="diagVolver" onclick="diagVolver()" hidden>← Volver al Diagnóstico</button>
+
 <!-- AVISO DE MOVIMIENTO DUPLICADO (se abre encima de cualquier otro modal) -->
 <div class="overlay" id="ovlDup" style="z-index:260">
   <div class="modal" style="max-width:560px">
@@ -2598,7 +2651,7 @@
 </div>
 
 <!-- MODAL EDITAR MOVIMIENTO -->
-<div class="overlay" id="ovlEditMov">
+<div class="overlay" id="ovlEditMovSel">
   <div class="modal">
     <div class="modal-title">Editar Movimiento</div>
     <div class="modal-sub">Selecciona sistema, cliente y movimiento a editar</div>
@@ -2639,7 +2692,7 @@
       </div>
     </div>
     <div class="form-actions">
-      <button class="btn btn-ghost" onclick="closeOverlay('ovlEditMov')">Cancelar</button>
+      <button class="btn btn-ghost" onclick="closeOverlay('ovlEditMovSel')">Cancelar</button>
       <button class="btn btn-blue btn-sm" id="emSaveBtn" style="display:none;padding:9px 20px;font-size:13px" onclick="saveEditMov()">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:4px"><path d="M20 6L9 17l-5-5"/></svg>
         Guardar cambios
@@ -2726,7 +2779,7 @@ async function initAuth() {
   });
 }
 
-const APP_VERSION = 'v4.59';
+const APP_VERSION = 'v4.60';
 // El ejercicio es el año en curso (igual que el Cierre Año): los subtítulos de los paneles se actualizan solos cada enero
 function renderEjercicio() { document.querySelectorAll('.ej-year').forEach(el => el.textContent = new Date().getFullYear()); }
 function renderAppVersion() {
@@ -3169,6 +3222,14 @@ async function delRMov(rid,mid,e) {
   openDrawerR(rid); renderRapels(); renderDashboard();
 }
 
+// Al editar: los AJUSTE admiten 0 y negativos; un abono (Puntos ganados en negativo) puede seguir siendo negativo
+function cantidadValida(v, tipo, lista, cid, mid, campo) {
+  if (isNaN(v)) return false;
+  if (tipo === 'AJUSTE' || v > 0) return true;
+  const m = lista.find(x => x.id === cid)?.movimientos.find(x => x.id === mid);
+  return tipo === 'GANADO' && v < 0 && Number(m?.[campo]) < 0;
+}
+
 function editRMov(rid, mid, e) {
   e.stopPropagation(); if(!checkDesktop()) return;
   const r = db.rapels.find(x => x.id === rid);
@@ -3187,7 +3248,7 @@ async function saveEditRMov() {
   const rid = document.getElementById('erClienteId').value;
   const mid = document.getElementById('erMovId').value;
   const val = parseFloat(document.getElementById('erImp').value);
-  if (isNaN(val) || val === 0) { alert('Introduce un importe válido'); return; }
+  if (isNaN(val) || (val === 0 && document.getElementById('erTipo').value !== 'AJUSTE')) { alert('Introduce un importe válido'); return; }
   const notBase = document.getElementById('erNot').value.trim();
   const upd = {
     tipo: document.getElementById('erTipo').value,
@@ -3203,7 +3264,7 @@ async function saveEditRMov() {
   const mi = r.movimientos.findIndex(x => x.id === mid);
   if (mi >= 0) r.movimientos[mi] = { ...r.movimientos[mi], ...upd };
   setSynced();
-  closeOverlay('ovlEditMovR');
+  if (diagCerrarEdicion('ovlEditMovR')) return;
   openDrawerR(rid); renderRapels(); renderDashboard();
 }
 
@@ -3224,7 +3285,7 @@ async function saveEditBMov() {
   const bid = document.getElementById('ebClienteId').value;
   const mid = document.getElementById('ebMovId').value;
   const val = parseInt(document.getElementById('ebImp').value);
-  if (isNaN(val) || val <= 0) { alert('Introduce un número de puntos válido'); return; }
+  if (!cantidadValida(val, document.getElementById('ebTipo').value, db.bonus, bid, mid, 'importe')) { alert('Introduce un número de puntos válido'); return; }
   const notBase = document.getElementById('ebNot').value.trim();
   const upd = {
     tipo: document.getElementById('ebTipo').value,
@@ -3239,7 +3300,7 @@ async function saveEditBMov() {
   const mi = b.movimientos.findIndex(x => x.id === mid);
   if (mi >= 0) b.movimientos[mi] = { ...b.movimientos[mi], ...upd };
   setSynced();
-  closeOverlay('ovlEditMovB');
+  if (diagCerrarEdicion('ovlEditMovB')) return;
   openDrawerB(bid); renderBonus(); renderDashboard();
 }
 
@@ -3361,7 +3422,7 @@ async function saveEditPMov() {
   const pid = document.getElementById('emClienteId').value;
   const mid = document.getElementById('emMovId').value;
   const puntos = parseInt(document.getElementById('emPts').value);
-  if (isNaN(puntos) || puntos <= 0) { alert('Introduce un número de puntos válido'); return; }
+  if (!cantidadValida(puntos, document.getElementById('emTipo').value, db.puntos, pid, mid, 'puntos')) { alert('Introduce un número de puntos válido'); return; }
   const notBase = document.getElementById('emNot').value.trim();
   const upd = {
     tipo: document.getElementById('emTipo').value,
@@ -3377,7 +3438,7 @@ async function saveEditPMov() {
   const m = p.movimientos.find(x => x.id === mid);
   Object.assign(m, upd);
   setSynced();
-  closeOverlay('ovlEditMov');
+  if (diagCerrarEdicion('ovlEditMov')) return;
   openDrawerP(pid);
   renderPuntos();
   renderDashboard();
@@ -3947,7 +4008,7 @@ function openEditMov(sistema) {
   document.getElementById('emFormSection').style.display = 'none';
   document.getElementById('emSaveBtn').style.display = 'none';
   onEmSistemaChange();
-  document.getElementById('ovlEditMov').classList.add('open');
+  document.getElementById('ovlEditMovSel').classList.add('open');
 }
 
 function onEmSistemaChange() {
@@ -4036,7 +4097,7 @@ async function saveEditMov() {
     if (m) { m.importe = val; m.fecha = fecha; m.notas = notas; }
   }
   setSynced();
-  closeOverlay('ovlEditMov');
+  closeOverlay('ovlEditMovSel');
   renderAll();
 }
 
@@ -6544,8 +6605,8 @@ function diagCalcular(){
     (c.movimientos||[]).forEach(m=>{if(cierreAnioMov(m))return;const k=claveMov(p,m);if(k)(g[k]=g[k]||[]).push(m);});
     Object.keys(g).forEach(k=>{
       const ms=g[k].sort(ord); if(ms.length<2) return;
-      dup.push({key:`dup|${p}|${c.id}|${ms.map(m=>m.id).join(',')}`,cliente:c.nombre,panel:p,resumen:descMov(p,ms[0]),
-        lineas:ms.map((m,i)=>({html:`${i===0?'<span class="tag tag-ingreso">PRIMERA</span>':'<span class="tag tag-gasto">POSIBLE DUPLICADA</span>'} ${fmtCuando(m.created_at)||fmtFecha(m.fecha)}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}`,del:i>0?{p,c:c.id,m:m.id}:null}))});
+      dup.push({key:`dup|${p}|${c.id}|${ms.map(m=>m.id).join(',')}`,cliente:c.nombre,panel:p,clientes:[c.id],resumen:descMov(p,ms[0]),
+        lineas:ms.map((m,i)=>({html:`${i===0?'<span class="tag tag-ingreso">PRIMERA</span>':'<span class="tag tag-gasto">POSIBLE DUPLICADA</span>'} ${fmtCuando(m.created_at)||fmtFecha(m.fecha)}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}`,del:i>0?{p,c:c.id,m:m.id}:null,mov:{p,c:c.id,m:m.id}}))});
     });
   }));
   add('dup','error','Movimientos duplicados','Mismo cliente con el mismo albarán (o referencia) e importe. Se conserva el primero registrado y puedes eliminar los sobrantes. Si son dos movimientos distintos de verdad (p. ej. dos líneas iguales de un mismo albarán), pulsa «Revisado».',dup);
@@ -6557,8 +6618,8 @@ function diagCalcular(){
     (c.movimientos||[]).forEach(m=>{const y=cierreAnioMov(m);if(y)(g[y]=g[y]||[]).push(m);});
     Object.keys(g).forEach(y=>{
       const ms=g[y].sort(ord); if(ms.length<2) return;
-      cie.push({key:`cie|${p}|${c.id}|${y}|${ms.map(m=>m.id).join(',')}`,cliente:c.nombre,panel:p,resumen:`Cierre del ejercicio ${y} registrado ${ms.length} veces`,
-        lineas:ms.map((m,i)=>({html:`${i===0?'<span class="tag tag-ingreso">PRIMERO</span>':'<span class="tag tag-gasto">REPETIDO</span>'} ${fmtFecha(m.fecha)} · ${fmtV(p,valor(p,m))}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}`,del:i>0?{p,c:c.id,m:m.id}:null}))});
+      cie.push({key:`cie|${p}|${c.id}|${y}|${ms.map(m=>m.id).join(',')}`,cliente:c.nombre,panel:p,clientes:[c.id],resumen:`Cierre del ejercicio ${y} registrado ${ms.length} veces`,
+        lineas:ms.map((m,i)=>({html:`${i===0?'<span class="tag tag-ingreso">PRIMERO</span>':'<span class="tag tag-gasto">REPETIDO</span>'} ${fmtFecha(m.fecha)} · ${fmtV(p,valor(p,m))}${movQuien(m.notas)?' · por '+pcEsc(movQuien(m.notas)):''}`,del:i>0?{p,c:c.id,m:m.id}:null,mov:{p,c:c.id,m:m.id}}))});
     });
   }));
   add('cie','error','Cierre de ejercicio repetido','El mismo cliente tiene más de un cierre del mismo año. Se conserva el primero; elimina los repetidos (si el repetido era un ajuste de 0, no cambia el saldo).',cie);
@@ -6569,27 +6630,27 @@ function diagCalcular(){
       const v=valor(p,m); let mo='';
       if(!isFinite(v)||v===0) mo='importe o puntos a cero o vacío';
       else if(v<0&&(m.tipo==='INGRESO'||m.tipo==='CANJEADO'||(p==='bonus'&&m.tipo==='GANADO'))) mo='cantidad negativa en un movimiento de tipo '+m.tipo;
-      if(mo) val.push({key:`val|${p}|${m.id}`,cliente:c.nombre,panel:p,resumen:`${fmtFecha(m.fecha)} · ${descMov(p,m)}`,sub:mo});
+      if(mo) val.push({key:`val|${p}|${m.id}`,cliente:c.nombre,panel:p,clientes:[c.id],mov:{p,c:c.id,m:m.id},resumen:`${fmtFecha(m.fecha)} · ${descMov(p,m)}`,sub:mo});
     }
     if(m.fecha&&!cierreAnioMov(m)){ // los cierres van fechados a 31/12 a propósito (aunque se hagan antes)
       const f=String(m.fecha).slice(0,10); let mo='';
       if(!/^\d{4}-\d{2}-\d{2}$/.test(f)) mo='fecha con formato no válido';
       else if(f>hoy) mo='fecha futura ('+fmtFecha(f)+')';
       else if(+f.slice(0,4)<2020) mo='fecha anterior a 2020 ('+fmtFecha(f)+')';
-      if(mo) fec.push({key:`fec|${p}|${m.id}|${f}`,cliente:c.nombre,panel:p,resumen:descMov(p,m),sub:mo});
+      if(mo) fec.push({key:`fec|${p}|${m.id}|${f}`,cliente:c.nombre,panel:p,clientes:[c.id],mov:{p,c:c.id,m:m.id},resumen:descMov(p,m),sub:mo});
     }
   }
-  add('val','error','Importes o cantidades imposibles','Movimientos con importe o puntos a cero, o negativos donde no tiene sentido. Corrígelos o elimínalos desde la ficha del cliente.',val);
-  add('fec','error','Fechas imposibles','Movimientos con fecha futura, anterior a 2020 o mal formada. Edita el movimiento desde la ficha del cliente.',fec);
+  add('val','error','Importes o cantidades imposibles','Movimientos con importe o puntos a cero, o negativos donde no tiene sentido. Pulsa «Corregir» o elimínalos desde la ficha del cliente.',val);
+  add('fec','error','Fechas imposibles','Movimientos con fecha futura, anterior a 2020 o mal formada. Pulsa «Corregir» para cambiar la fecha.',fec);
 
   // POR REVISAR
-  const huer=(db.clientes||[]).filter(c=>!c.en_rapel&&!c.en_puntos&&!c.en_bonus).map(c=>({key:`huer|${c.id}`,cliente:c.nombre,resumen:c.codigo_erp?'Código ERP '+pcEsc(c.codigo_erp):''}));
+  const huer=(db.clientes||[]).filter(c=>!c.en_rapel&&!c.en_puntos&&!c.en_bonus).map(c=>({key:`huer|${c.id}`,clientes:[c.id],datos:true,cliente:c.nombre,resumen:c.codigo_erp?'Código ERP '+pcEsc(c.codigo_erp):''}));
   add('huer','revisar','Clientes que no aparecen en ningún panel','Existen en la base de datos pero no están en Rapel, Puntos ni Bonus, así que no se ven en la app. Suelen ser restos de altas o bajas antiguas.',huer);
 
   const porCod={};
   (db.clientes||[]).forEach(c=>{const k=normCode(c.codigo_erp);if(k)(porCod[k]=porCod[k]||[]).push(c);});
   add('cod','revisar','Mismo código ERP en varios clientes','La importación mensual empareja por código ERP: si dos clientes lo comparten, los puntos irán a uno solo. Probablemente sea el mismo negocio duplicado (o un código mal escrito).',
-    Object.keys(porCod).filter(k=>porCod[k].length>1).map(k=>({key:`cod|${k}|${porCod[k].map(c=>c.id).sort().join(',')}`,cliente:porCod[k].map(c=>c.nombre).join('  ↔  '),resumen:'Código ERP '+pcEsc(k)})));
+    Object.keys(porCod).filter(k=>porCod[k].length>1).map(k=>({key:`cod|${k}|${porCod[k].map(c=>c.id).sort().join(',')}`,clientes:porCod[k].map(c=>c.id),datos:true,cliente:porCod[k].map(c=>c.nombre).join('  ↔  '),resumen:'Código ERP '+pcEsc(k)})));
 
   const cl=(db.clientes||[]).map(c=>({c,n:normalizeClienteNombre(stripLegalSuffix(c.nombre||''))})).filter(x=>x.n.length>=3);
   const nom=[];
@@ -6599,20 +6660,20 @@ function diagCalcular(){
     if(a.n===b.n||(s.length>=6&&l.includes(s))){
       const ca=normCode(a.c.codigo_erp),cb=normCode(b.c.codigo_erp);
       if(ca&&ca===cb) continue; // ya sale en «Mismo código ERP»
-      nom.push({key:`nom|${[a.c.id,b.c.id].sort().join('|')}`,cliente:`${a.c.nombre}  ↔  ${b.c.nombre}`,resumen:ca&&cb?`Códigos ERP distintos (${pcEsc(ca)} y ${pcEsc(cb)}): probablemente son negocios distintos`:'Alguno no tiene código ERP: podrían ser el mismo negocio'});
+      nom.push({key:`nom|${[a.c.id,b.c.id].sort().join('|')}`,clientes:[a.c.id,b.c.id],datos:true,cliente:`${a.c.nombre}  ↔  ${b.c.nombre}`,resumen:ca&&cb?`Códigos ERP distintos (${pcEsc(ca)} y ${pcEsc(cb)}): probablemente son negocios distintos`:'Alguno no tiene código ERP: podrían ser el mismo negocio'});
     }
   }
   add('nom','revisar','Nombres de cliente muy parecidos','Dos fichas con nombres casi iguales. Si son el mismo negocio, renómbralas o elimina la sobrante; si son distintos (p. ej. TURBOCAR y AUTOS TURBO), pulsa «Revisado».',nom);
 
   const neg=[];
-  paneles.forEach(p=>lista(p).forEach(c=>{const s=stat(p,c).saldo;if(s<-0.004)neg.push({key:`neg|${p}|${c.id}|${movNum(s)}`,cliente:c.nombre,panel:p,resumen:'Saldo '+fmtV(p,s)});}));
+  paneles.forEach(p=>lista(p).forEach(c=>{const s=stat(p,c).saldo;if(s<-0.004)neg.push({key:`neg|${p}|${c.id}|${movNum(s)}`,clientes:[c.id],cliente:c.nombre,panel:p,resumen:'Saldo '+fmtV(p,s)});}));
   add('neg','revisar','Saldos negativos','El cliente ha consumido o canjeado más de lo que tiene. Puede deberse a canjes por encima de lo ganado, abonos netos o un ingreso que falta. Si es correcto, márcalo; si el saldo cambia, volverá a avisar.',neg);
 
   const tr=tramosImportados().sort((a,b)=>a.desde.localeCompare(b.desde)||a.hasta.localeCompare(b.hasta));
   const lbl=t=>t.ref.startsWith('IMPORT-RANGO-')?`${fmtFecha(t.desde)} – ${fmtFecha(t.hasta)}`:`mes ${t.desde.slice(5,7)}/${t.desde.slice(0,4)}`;
   const sol=[];
   for(let i=0;i<tr.length;i++)for(let j=i+1;j<tr.length;j++) if(tr[i].desde<=tr[j].hasta&&tr[j].desde<=tr[i].hasta)
-    sol.push({key:`sol|${tr[i].ref}|${tr[j].ref}`,cliente:`${lbl(tr[i])}  ↔  ${lbl(tr[j])}`,resumen:'Los puntos de los días comunes se han sumado dos veces. Reimporta el periodo que falte con las fechas exactas.'});
+    sol.push({key:`sol|${tr[i].ref}|${tr[j].ref}`,ir:'puntos',cliente:`${lbl(tr[i])}  ↔  ${lbl(tr[j])}`,resumen:'Los puntos de los días comunes se han sumado dos veces. Reimporta el periodo que falte con las fechas exactas.'});
   add('sol','revisar','Importaciones con fechas solapadas','Dos importaciones de consumo cubren los mismos días, así que esos puntos pueden estar duplicados.',sol);
 
   const cat=[];
@@ -6624,27 +6685,30 @@ function diagCalcular(){
       mec+=g(/Neum\.[12]ª:[^|=]*=(-?\d+)pts/g)+g(/Pastillas:[^|=]*=(-?\d+)pts/g)+g(/Alt\/Arr:[^|=]*=(-?\d+)pts/g);
       car+=g(/Carrocería:[^|=]*=(-?\d+)pts/g);
     });
-    if(c.puntos_mecanica===false&&mec>0) cat.push({key:`cat|${c.id}|mec|${mec}`,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin mecánica» pero tiene ${pts(mec)} de neumáticos, pastillas o alternadores`});
-    if(c.puntos_carroceria===false&&car>0) cat.push({key:`cat|${c.id}|car|${car}`,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin carrocería» pero tiene ${pts(car)} de carrocería`});
+    if(c.puntos_mecanica===false&&mec>0) cat.push({key:`cat|${c.id}|mec|${mec}`,clientes:[c.id],datos:true,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin mecánica» pero tiene ${pts(mec)} de neumáticos, pastillas o alternadores`});
+    if(c.puntos_carroceria===false&&car>0) cat.push({key:`cat|${c.id}|car|${car}`,clientes:[c.id],datos:true,cliente:c.nombre,panel:'puntos',resumen:`Marcado «sin carrocería» pero tiene ${pts(car)} de carrocería`});
   });
   add('cat','revisar','Puntos de una categoría que el cliente no tiene','La clasificación Mecánica/Carrocería del cliente no coincide con los puntos que ya tiene. Si la clasificación estaba mal, corrígela (importando el maestro Millennium); si los puntos son anteriores a un cambio, márcalo como revisado.',cat);
 
   add('sinerp','revisar','Clientes de Puntos sin código ERP','La importación mensual solo reconoce clientes por código ERP: un cliente sin código se vuelve a crear como nuevo cuando llegue su consumo. Añade el código (importando el maestro Millennium) o márcalo si no se importa.',
-    db.puntos.filter(c=>!normCode(c.codigo_erp)).map(c=>({key:`sinerp|${c.id}`,cliente:c.nombre,panel:'puntos'})));
+    db.puntos.filter(c=>!normCode(c.codigo_erp)).map(c=>({key:`sinerp|${c.id}`,clientes:[c.id],datos:true,cliente:c.nombre,panel:'puntos'})));
 
   // INFORMACIÓN (agrupado por cliente y panel)
   const sf=[], sa=[];
   paneles.forEach(p=>lista(p).forEach(c=>{
     const ms=c.movimientos||[];
-    const nSf=ms.filter(m=>!m.fecha).length;
-    if(nSf) sf.push({key:`sf|${p}|${c.id}|${nSf}`,cliente:c.nombre,panel:p,resumen:`${nSf} movimiento${nSf>1?'s':''} sin fecha`});
-    const nSa=ms.filter(m=>{
+    const linea=m=>({html:`${descMov(p,m)}${m.fecha?' · '+fmtFecha(m.fecha):''}${m.notas?' · '+pcEsc(String(m.notas).slice(0,70)):''}`,mov:{p,c:c.id,m:m.id}});
+    const lSf=ms.filter(m=>!m.fecha);
+    const nSf=lSf.length;
+    if(nSf) sf.push({key:`sf|${p}|${c.id}|${nSf}`,cliente:c.nombre,panel:p,clientes:[c.id],resumen:`${nSf} movimiento${nSf>1?'s':''} sin fecha`,lineas:lSf.map(linea)});
+    const lSa=ms.filter(m=>{
       if(m.tipo==='AJUSTE') return false;
       if(p==='rapel') return !movAlb(m.albaran);
       if(p==='puntos') return m.tipo==='CANJEADO'&&!movAlb(m.referencia);
       return m.tipo==='GANADO'&&!movAlb(((String(m.notas||'').match(/ALB\.?\s*([^\s·]+)/i))||[])[1]);
-    }).length;
-    if(nSa) sa.push({key:`sa|${p}|${c.id}|${nSa}`,cliente:c.nombre,panel:p,resumen:`${nSa} movimiento${nSa>1?'s':''} sin albarán`});
+    });
+    const nSa=lSa.length;
+    if(nSa) sa.push({key:`sa|${p}|${c.id}|${nSa}`,cliente:c.nombre,panel:p,clientes:[c.id],resumen:`${nSa} movimiento${nSa>1?'s':''} sin albarán`,sub:p==='bonus'?'En Bonus el albarán se escribe en las notas: ALB. 12345':'',lineas:lSa.map(linea)});
   }));
   add('sf','info','Movimientos sin fecha','No cuentan en los cuadros mensuales (salen en «Otros»). Son habituales en cargas antiguas.',sf);
   add('sa','info','Movimientos sin albarán','Rapel, canjes de Puntos y Bonus ganado sin nº de albarán: no se pueden comprobar contra el ERP ni detectar si están repetidos.',sa);
@@ -6667,9 +6731,27 @@ function renderDiagBadge(){
   if(b) b.title='Diagnóstico de datos: '+(n.error+n.revisar+n.info?`${n.error} errores, ${n.revisar} por revisar, ${n.info} informativos`:'sin problemas');
 }
 
+function diagPaneles(id){return ['rapel','puntos','bonus'].filter(p=>(db[DIAG_DB[p]]||[]).some(c=>c.id===id));}
+function diagBtnAct(act,data,texto){return `<button class="btn btn-ghost btn-sm" data-act="${act}" ${data}>${texto}</button>`;}
 function diagItemHtml(it,esRev){
-  const lineas=(it.lineas||[]).map(l=>`<div class="dg-line"><span>${l.html}</span>${l.del&&!esRev?`<button class="btn btn-danger btn-sm" data-act="del" data-p="${l.del.p}" data-c="${l.del.c}" data-m="${l.del.m}">🗑 Eliminar</button>`:''}</div>`).join('');
-  return `<div class="dg-item"><div class="dg-main"><div><b>${pcEsc(it.cliente)}</b>${it.panel?` <span class="tag tag-gray">${DIAG_PN[it.panel]}</span>`:''}</div>${it.resumen?`<div class="dg-sub">${it.resumen}</div>`:''}${it.sub?`<div class="dg-sub">${it.sub}</div>`:''}${lineas}</div><div class="dg-act"><button class="btn btn-ghost btn-sm" data-act="${esRev?'reabrir':'revisar'}" data-key="${encodeURIComponent(it.key)}">${esRev?'↺ Volver a avisar':'✓ Revisado'}</button></div></div>`;
+  const lineas=(it.lineas||[]).map(l=>`<div class="dg-line"><span>${l.html}</span>${esRev?'':`<span class="dg-btns">${l.mov?diagBtnAct('edit',`data-p="${l.mov.p}" data-c="${l.mov.c}" data-m="${l.mov.m}"`,'✎ Corregir'):''}${l.del?`<button class="btn btn-danger btn-sm" data-act="del" data-p="${l.del.p}" data-c="${l.del.c}" data-m="${l.del.m}">🗑 Eliminar</button>`:''}</span>`}</div>`).join('');
+  // Accesos directos: corregir el movimiento, los datos del cliente o abrir su ficha
+  let accesos='';
+  if(!esRev){
+    const varios=(it.clientes||[]).length>1;
+    const filas=(it.clientes||[]).map(id=>{
+      const c=(db.clientes||[]).find(x=>x.id===id);
+      const ps=it.panel?[it.panel]:diagPaneles(id);
+      let b='';
+      if(it.datos) b+=diagBtnAct('datos',`data-c="${id}"`,'✎ Corregir datos');
+      b+=ps.map(p=>diagBtnAct('ficha',`data-p="${p}" data-c="${id}"`,it.panel?'Abrir ficha':'Ficha '+DIAG_PN[p])).join('');
+      return varios?`<div class="dg-line"><span><b>${pcEsc(c?c.nombre:'')}</b>${c&&c.codigo_erp?' · cód. '+pcEsc(c.codigo_erp):''}</span><span class="dg-btns">${b}</span></div>`:`<div class="dg-btns dg-acc">${b}</div>`;
+    }).join('');
+    const mov=it.mov?diagBtnAct('edit',`data-p="${it.mov.p}" data-c="${it.mov.c}" data-m="${it.mov.m}"`,'✎ Corregir'):'';
+    const ir=it.ir?diagBtnAct('ir',`data-p="${it.ir}"`,'Ir a '+DIAG_PN[it.ir]):'';
+    accesos=(mov||ir?`<div class="dg-btns dg-acc">${mov}${ir}</div>`:'')+filas;
+  }
+  return `<div class="dg-item"><div class="dg-main"><div><b>${pcEsc(it.cliente)}</b>${it.panel?` <span class="tag tag-gray">${DIAG_PN[it.panel]}</span>`:''}</div>${it.resumen?`<div class="dg-sub">${it.resumen}</div>`:''}${it.sub?`<div class="dg-sub">${it.sub}</div>`:''}${lineas}${accesos}</div><div class="dg-act"><button class="btn btn-ghost btn-sm" data-act="${esRev?'reabrir':'revisar'}" data-key="${encodeURIComponent(it.key)}">${esRev?'↺ Volver a avisar':'✓ Revisado'}</button></div></div>`;
 }
 function diagRender(){
   const rev=diagRevisados(), res=diagCalcular();
@@ -6685,16 +6767,22 @@ function diagRender(){
   if(!activos.length) h+=`<div class="dg-ok"><b>✓ Todo en orden</b>No se ha detectado ningún duplicado ni incoherencia${nRev?` (hay ${nRev} marcados como revisados)`:''}.</div>`;
   DIAG_NIVELES.forEach(([k,t,sub])=>{
     const fs=activos.filter(f=>f.nivel===k); if(!fs.length) return;
-    h+=`<div class="dg-lvl-t">${t} · ${sub}</div>`+fs.map(f=>`<details class="dg-find ${k}"${k==='error'?' open':''}><summary>${pcEsc(f.titulo)}<span class="dg-pill">${f.items.length}</span></summary><div class="dg-ayuda">${f.ayuda}</div>${f.items.length>1?`<div class="dg-all"><button class="btn btn-ghost btn-sm" data-act="revisar-todos" data-f="${f.id}">✓ Marcar los ${f.items.length} como revisados</button></div>`:''}${f.items.map(i=>diagItemHtml(i,false)).join('')}</details>`).join('');
+    h+=`<div class="dg-lvl-t">${t} · ${sub}</div>`+fs.map(f=>`<details class="dg-find ${k}" data-f="${f.id}"${k==='error'?' open':''}><summary>${pcEsc(f.titulo)}<span class="dg-pill">${f.items.length}</span></summary><div class="dg-ayuda">${f.ayuda}</div>${f.items.length>1?`<div class="dg-all"><button class="btn btn-ghost btn-sm" data-act="revisar-todos" data-f="${f.id}">✓ Marcar los ${f.items.length} como revisados</button></div>`:''}${f.items.map(i=>diagItemHtml(i,false)).join('')}</details>`).join('');
   });
   if(hechos.length) h+=`<div class="dg-lvl-t">Marcados como revisados (solo en este ordenador)</div><details class="dg-find"><summary>Ver los ${nRev} revisados<span class="dg-pill">${nRev}</span></summary>${hechos.map(f=>`<div class="dg-ayuda" style="padding-top:8px"><b>${pcEsc(f.titulo)}</b></div>${f.items.map(i=>diagItemHtml(i,true)).join('')}`).join('')}</details>`;
-  document.getElementById('diagBody').innerHTML=h;
+  const cuerpo=document.getElementById('diagBody'), caja=cuerpo.closest('.modal'), y=caja.scrollTop;
+  const antes=new Map([...cuerpo.querySelectorAll('details[data-f]')].map(d=>[d.dataset.f,d.open]));
+  cuerpo.innerHTML=h;
+  cuerpo.querySelectorAll('details[data-f]').forEach(d=>{if(antes.has(d.dataset.f))d.open=antes.get(d.dataset.f);});
+  caja.scrollTop=y;
   renderDiagBadge();
 }
 function openDiag(){
   if(!checkDesktop()) return;
+  document.getElementById('diagVolver').hidden=true;
   diagRender();
   document.getElementById('ovlDiag').classList.add('open');
+  document.querySelector('#ovlDiag .modal').scrollTop=diagScroll;
 }
 async function diagActualizar(){ await load(); diagRender(); }
 
@@ -6710,10 +6798,76 @@ async function diagEliminarMov(p,clienteId,movId){
   c.movimientos=c.movimientos.filter(x=>x.id!==movId);
   setSynced(); renderAll(); diagRender();
 }
+// Corregir en origen: el formulario se abre encima del Diagnóstico y al guardar se vuelve a él
+let diagScroll=0;
+function diagCerrarEdicion(id){
+  if(!document.getElementById(id).classList.contains('dg-front')) return false;
+  closeOverlay(id); renderAll(); diagRender(); return true;
+}
+function diagCorregirMov(p,cid,mid){
+  if(!checkDesktop()) return;
+  const ev={stopPropagation(){}};
+  ({rapel:editRMov,puntos:editPMov,bonus:editBMov})[p](cid,mid,ev);
+  document.getElementById({rapel:'ovlEditMovR',puntos:'ovlEditMov',bonus:'ovlEditMovB'}[p]).classList.add('dg-front');
+}
+function diagIr(p){
+  diagScroll=document.querySelector('#ovlDiag .modal').scrollTop;
+  closeOverlay('ovlDiag');
+  const tab=p==='rapel'?'rapels':p;
+  switchTab(tab,document.querySelector(`.nav-item[data-tab="${tab}"]`));
+  document.getElementById('diagVolver').hidden=false;
+}
+function diagVerFicha(p,cid){
+  diagIr(p);
+  ({rapel:openDrawerR,puntos:openDrawerP,bonus:openDrawerB})[p](cid);
+}
+function diagVolver(){ closeDrawer('R'); closeDrawer('P'); closeDrawer('B'); openDiag(); }
+function diagDatos(cid){
+  if(!checkDesktop()) return;
+  const c=(db.clientes||[]).find(x=>x.id===cid); if(!c) return;
+  const huerfano=!c.en_rapel&&!c.en_puntos&&!c.en_bonus;
+  document.getElementById('dcId').value=cid;
+  document.getElementById('dcNombre').value=c.nombre||'';
+  document.getElementById('dcCodigo').value=c.codigo_erp||'';
+  document.getElementById('dcTipoRow').style.display=c.en_puntos?'':'none';
+  document.getElementById('dcTipo').value=c.puntos_mecanica===false?(c.puntos_carroceria===false?'nada':'car'):(c.puntos_carroceria===false?'mec':'ambos');
+  document.getElementById('dcPanelRow').style.display=huerfano?'':'none';
+  document.querySelectorAll('#dcPanelRow input').forEach(i=>i.checked=false);
+  document.getElementById('ovlDiagCli').classList.add('open','dg-front');
+}
+async function diagGuardarDatos(){
+  const id=document.getElementById('dcId').value;
+  const c=(db.clientes||[]).find(x=>x.id===id); if(!c) return;
+  const nombre=document.getElementById('dcNombre').value.trim().toUpperCase();
+  if(!nombre){alert('Introduce un nombre');return;}
+  const codigo=normCode(document.getElementById('dcCodigo').value.trim())||null;
+  const otro=codigo&&db.clientes.find(x=>x.id!==id&&normCode(x.codigo_erp)===codigo);
+  if(otro&&!confirm(`El código ERP ${codigo} ya lo tiene ${otro.nombre}.\n\nLa importación mensual solo podrá asignar los puntos a uno de los dos. ¿Guardar igualmente?`)) return;
+  const upd={nombre,codigo_erp:codigo};
+  if(c.en_puntos){
+    const t=document.getElementById('dcTipo').value;
+    upd.puntos_mecanica=t==='ambos'||t==='mec';
+    upd.puntos_carroceria=t==='ambos'||t==='car';
+  }
+  const nuevos=[...document.querySelectorAll('#dcPanelRow input:checked')].map(i=>i.dataset.panel);
+  nuevos.forEach(p=>upd['en_'+p]=true);
+  setSaving();
+  const {error}=await sb.from('clientes').update(upd).eq('id',id);
+  if(error){alert('Error: '+error.message);setError();return;}
+  [db.rapels,db.puntos,db.bonus,db.clientes].forEach(l=>{const x=l.find(y=>y.id===id);if(x)Object.assign(x,upd);});
+  nuevos.forEach(p=>db[DIAG_DB[p]].push({...c,movimientos:[]}));
+  [db.rapels,db.puntos,db.bonus,db.clientes].forEach(l=>l.sort((a,b)=>a.nombre.localeCompare(b.nombre)));
+  setSynced();
+  diagCerrarEdicion('ovlDiagCli');
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('#diagBody [data-act]'); if(!b) return;
   const act=b.dataset.act, rev=diagRevisados();
   if(act==='del'){ diagEliminarMov(b.dataset.p,b.dataset.c,b.dataset.m); return; }
+  if(act==='edit'){ diagCorregirMov(b.dataset.p,b.dataset.c,b.dataset.m); return; }
+  if(act==='datos'){ diagDatos(b.dataset.c); return; }
+  if(act==='ficha'){ diagVerFicha(b.dataset.p,b.dataset.c); return; }
+  if(act==='ir'){ diagIr(b.dataset.p); return; }
   if(act==='revisar') rev.add(decodeURIComponent(b.dataset.key));
   else if(act==='reabrir') rev.delete(decodeURIComponent(b.dataset.key));
   else if(act==='revisar-todos'){
@@ -6727,9 +6881,11 @@ document.addEventListener('click',e=>{
 // ══ UTILS ══
 function today(){return new Date().toISOString().slice(0,10);}
 function fmtFecha(s){if(!s||s==='—')return'—';const d=(s||'').slice(0,10).split('-');return d.length===3?`${d[2]}/${d[1]}/${d[0]}`:s;}
-function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open','dg-front');}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    const encima=document.querySelector('.overlay.dg-front.open'); // corrigiendo desde Diagnóstico: Esc solo cierra la corrección
+    if(encima){ closeOverlay(encima.id); return; }
     document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
     closeHelp();
     closeDrawer('R'); closeDrawer('P'); closeDrawer('B');
